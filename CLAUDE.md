@@ -19,7 +19,7 @@ Filas: `.frow .fl .fv` · Subpestañas/filtros: `.ftabs .ftab(.active)` (acotar 
 Sidebar: `.sb .sb-link[data-tab] .sb-section` · Paneles: `#tab-<name>.tab-panel` · No existen `.kpi .brow .fr .mf .ht .card` (docs antiguas).
 
 ## Arquitectura
-- Estado global `S`: `inversiones[] propiedades[] snaps[] liquido[] objetivo{partidas[]} config{baseIRPF, cfInmoModo} _savedAt`
+- Estado global `S`: `inversiones[] propiedades[] snaps[] liquido[] objetivo{partidas[]} config{baseIRPF, cfInmoModo, autoSnap} _savedAt`
 - Tras cualquier mutación de `S`: `trySave()` (localStorage `pf_v8_data` + PUT `/api/state` debounced 800ms, invalida caché de `calcProp`) y re-render
 - `tryLoad()` → local primero, nube si `_savedAt` más reciente · `mergeState()` copia claves enumeradas y sanea (`sanitizePropiedades sanitizeFacturas sanitizeObjetivo sanitizeConfig`): **toda clave nueva de primer nivel debe añadirse a `mergeState` y a `borrarTodo()`**
 - `saveProp()` fusiona con `mergePropEdit(prev, prop)`: las claves que no gestiona el formulario (facturas, fiscales) se conservan
@@ -49,13 +49,13 @@ Referencia validada con BOE/AEAT: `docs/fiscal_alquiler.md` (fórmulas, tabla de
 `#pin-screen` → `Auth.verify(pin)` contra el servidor → `enterApp()` (oculta PIN, `tryLoad()`) · token = sha256(PIN) en `sessionStorage` (`Auth.getToken()`) · cabecera `Authorization: Bearer <token>` en `/api/state` y `/api/foto/:id` · `setSyncStatus(idle|saving|saved|error)` · En local no hay servidor: probar con `enterApp()` desde consola o con el arnés de capturas.
 
 ## Chart.js
-Destruir antes de recrear: `if(mainChart){try{mainChart.destroy();}catch(e){}}` · Globals: `mainChart donutChart2 activoChart` · Tooltips fondo `#22222e` borde `#2e2e3e` · `responsive:true maintainAspectRatio:false` · `.chart-wrap` altura fija
+Destruir antes de recrear: `if(mainChart){try{mainChart.destroy();}catch(e){}}` · Globals: `mainChart cfChart donutChart2 activoChart` · Gráficas: `snapSeries(snaps, opts)` (pura) + `renderGraficas()`; estado de sesión `_grafSel _grafPer _grafModo`; paleta de series `--sr1…--sr10` · Tooltips fondo `#22222e` borde `#2e2e3e` · `responsive:true maintainAspectRatio:false` · `.chart-wrap` altura fija
 
 ## Snapshots
-`S.snaps[]` → `{fecha,ts,totalPat,cfReal,cfPot,activos[]}` (CF mensuales) · activos `{id,nombre,tipo,valor}` · IDs inmuebles `prop_` · líquido `liq_` · `saveSnap()`
+`S.snaps[]` → `{fecha,ts,totalPat,totalInv,totalProp,totalLiq,cfReal,cfPot,auto,activos[]}` (CF mensuales) · activos `{id,nombre,tipo,valor,cf,cfPot}` · IDs inmuebles `prop_` · líquido `liq_` · `saveSnap()` manual y `autoSnapCheck()` (uno automático por mes natural si `S.config.autoSnap`, default true)
 
 ## Tests (Node 24, sin dependencias)
-`node tests/fiscal.test.mjs` · `node tests/inmo.test.mjs` · `node tests/foto.test.mjs` · `node tests/foto-client.test.mjs` — arnés `vm` que carga el JS del HTML con un DOM simulado. Añadir casos al tocar fiscal, persistencia o Inmobiliario.
+`node tests/fiscal.test.mjs` · `node tests/inmo.test.mjs` · `node tests/foto.test.mjs` · `node tests/foto-client.test.mjs` · `node tests/graficas.test.mjs` — arnés `vm` que carga el JS del HTML con un DOM simulado. Añadir casos al tocar fiscal, persistencia o Inmobiliario.
 
 ## NO hacer
 - Frameworks · `innerHTML` con datos de usuario sin `esc()` · deps externas sin justificación · romper estructura `S` · modificar fiscal sin tests · texto en inglés en UI · `alert()`/`confirm()` · mutar `S` sin `trySave()` · convertir el fichero a CRLF (es LF)

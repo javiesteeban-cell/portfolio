@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Portfolio · Patrimonio</title>
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=1">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -29,6 +29,9 @@
   /* Tipo colors */
   --c-fondo:#ff6b35; --c-fondo-dist:#ff9568; --c-crypto:#f7c648; --c-p2p:#4ecb9e;
   --c-inmo:#4fa6f7; --c-habitual:#ff6b35; --c-liq:#4ecb9e;
+  /* Series de gráficas — 10 tonos armonizados con el tema */
+  --sr1:#ff6b35; --sr2:#4fa6f7; --sr3:#4ecb9e; --sr4:#f7c648; --sr5:#b07cf7;
+  --sr6:#ff9568; --sr7:#35c2d8; --sr8:#e8657f; --sr9:#9ed04b; --sr10:#7f8df0;
   /* Radii */
   --rs:6px; --rr:9px; --rl:14px; --rxl:20px;
   /* Shadows */
@@ -669,6 +672,55 @@ input[readonly]{background:var(--s1);color:var(--mu);cursor:default;}
 .chart-wrap{position:relative;height:260px;}
 .chart-wrap.lg{height:320px;}
 
+/* ============ GRÁFICAS ============ */
+.gr-tile{margin-bottom:14px;}
+.gr-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px;}
+.gr-hd-l{min-width:0;display:flex;flex-direction:column;gap:6px;}
+.gr-hd-r{display:flex;flex-direction:column;align-items:flex-end;gap:7px;}
+.gr-kpi{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.gr-kpi-v{font-size:1.75rem;font-weight:800;letter-spacing:-.8px;line-height:1.05;font-variant-numeric:tabular-nums;}
+.gr-kpi-s{font-size:.72rem;color:var(--mu);line-height:1.4;}
+.gr-per .ftab,.gr-modo .ftab{padding:5px 11px;min-height:28px;font-size:.72rem;}
+.gr-sel{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.gr-chips{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.gr-chip{cursor:pointer;padding:4px 11px;transition:background var(--tf),border-color var(--tf),color var(--tf),opacity var(--tf);}
+.gr-chip:hover{border-color:var(--bd-s);}
+.gr-chip:focus-visible{outline:2px solid var(--ac);outline-offset:2px;}
+.gr-chip.mu .gr-dot{opacity:.42;}
+.gr-chip-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
+.gr-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block;}
+.gr-more{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 11px;border-radius:99px;
+  font-size:.7rem;font-weight:700;letter-spacing:.2px;
+  color:var(--mu);background:var(--s1);border:1px dashed var(--bd-h);
+  cursor:pointer;transition:all var(--tf);
+}
+.gr-more:hover{color:var(--tx2);border-color:var(--bd-s);background:var(--s2);}
+.gr-more svg{width:11px;height:11px;transition:transform var(--tb);}
+.gr-more[aria-expanded="true"] svg{transform:rotate(180deg);}
+.gr-chips-act{
+  display:none;padding:9px 11px;
+  background:var(--s1);border:1px solid var(--bd);border-radius:var(--rr);
+}
+.gr-chips-act.open{display:flex;}
+.chart-wrap.gr-wrap{height:320px;}
+.chart-wrap.gr-bars{height:300px;}
+.chart-wrap.gr-vacio canvas{display:none;}
+.gr-empty{display:none;}
+.chart-wrap.gr-vacio .gr-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;}
+.gr-empty-t{font-size:.86rem;color:var(--mu);text-align:center;line-height:1.6;max-width:420px;}
+.gr-leg{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.gr-leg-i{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:4px 10px;border-radius:99px;
+  background:var(--s1);border:1px solid var(--bd);
+  font-size:.7rem;font-weight:600;color:var(--tx2);
+  max-width:100%;min-width:0;
+}
+.gr-leg-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gr-leg-v{color:var(--mu);font-variant-numeric:tabular-nums;font-weight:700;}
+
 /* BARS list (resumen) */
 .bars{display:flex;flex-direction:column;gap:8px;}
 .bar{display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;}
@@ -873,6 +925,11 @@ input[type=range].crypto::-moz-range-thumb{
   .snap-vals{justify-content:flex-start;}
   .chart-wrap{height:230px;}
   .chart-wrap.lg{height:260px;}
+  .chart-wrap.gr-wrap{height:240px;}
+  .chart-wrap.gr-bars{height:280px;}
+  .gr-hd{flex-direction:column;align-items:stretch;gap:12px;}
+  .gr-hd-r{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:8px;}
+  .gr-kpi-v{font-size:1.5rem;}
   .bar{grid-template-columns:100px 1fr 80px;}
   input,select,textarea{font-size:16px;}
   #tab-objetivo input[type=number],#tab-inmo input[type=number]{font-size:16px;}
@@ -921,6 +978,13 @@ input[type=range].crypto::-moz-range-thumb{
   .foto-ctl{gap:8px;}
   .foto-ctl .btn,.fact-foto .btn{flex:1 1 auto;justify-content:center;}
   .amort-row,.renta-row{grid-template-columns:1fr;}
+  .chart-wrap.gr-wrap{height:240px;}
+  .chart-wrap.gr-bars{height:260px;}
+  .gr-kpi-v{font-size:1.3rem;}
+  .gr-chip{font-size:.68rem;padding:4px 9px;max-width:100%;}
+  .gr-chip-n{max-width:140px;}
+  .gr-per,.gr-modo{width:100%;}
+  .gr-chips-act{padding:8px 9px;}
 }
 </style>
 </head>
@@ -1352,21 +1416,82 @@ input[type=range].crypto::-moz-range-thumb{
 
       <!-- ============ GRÁFICAS ============ -->
       <div id="tab-graficas" class="tab-panel">
-        <div class="tile c-12" style="margin-bottom:14px;">
-          <div class="tile-hd">
-            <span class="tile-l">Evolución del patrimonio</span>
-            <span class="tile-aside">Snapshots guardados</span>
+
+        <div class="tile c-12 gr-tile">
+          <div class="gr-hd">
+            <div class="gr-hd-l">
+              <span class="tile-l">Evolución del patrimonio</span>
+              <div class="gr-kpi">
+                <span class="gr-kpi-v mono" id="gr-pat-val">—</span>
+                <span class="chip mu" id="gr-pat-delta">—</span>
+              </div>
+              <div class="gr-kpi-s" id="gr-pat-sub">Sin snapshots</div>
+            </div>
+            <div class="gr-hd-r">
+              <div class="ftabs gr-per" id="gr-pat-per">
+                <button class="ftab" onclick="setGrafPeriodo('pat','3m')">3M</button>
+                <button class="ftab" onclick="setGrafPeriodo('pat','6m')">6M</button>
+                <button class="ftab" onclick="setGrafPeriodo('pat','1a')">1A</button>
+                <button class="ftab active" onclick="setGrafPeriodo('pat','todo')">Todo</button>
+              </div>
+              <div class="ftabs gr-modo" id="gr-pat-modo">
+                <button class="ftab active" onclick="setGrafModo('pat','lineas')">Líneas</button>
+                <button class="ftab" onclick="setGrafModo('pat','apilado')">Apilado</button>
+              </div>
+            </div>
           </div>
-          <div class="chart-wrap lg"><canvas id="main-chart"></canvas></div>
+          <div class="gr-sel" id="gr-pat-sel"></div>
+          <div class="chart-wrap gr-wrap" id="gr-pat-wrap">
+            <canvas id="main-chart"></canvas>
+            <div class="gr-empty" id="gr-pat-empty"></div>
+          </div>
         </div>
+
+        <div class="tile c-12 gr-tile">
+          <div class="gr-hd">
+            <div class="gr-hd-l">
+              <span class="tile-l">Evolución del cashflow mensual</span>
+              <div class="gr-kpi">
+                <span class="gr-kpi-v mono" id="gr-cf-val">—</span>
+                <span class="chip mu" id="gr-cf-delta">—</span>
+              </div>
+              <div class="gr-kpi-s" id="gr-cf-sub">Sin snapshots</div>
+            </div>
+            <div class="gr-hd-r">
+              <div class="ftabs gr-per" id="gr-cf-per">
+                <button class="ftab" onclick="setGrafPeriodo('cf','3m')">3M</button>
+                <button class="ftab" onclick="setGrafPeriodo('cf','6m')">6M</button>
+                <button class="ftab" onclick="setGrafPeriodo('cf','1a')">1A</button>
+                <button class="ftab active" onclick="setGrafPeriodo('cf','todo')">Todo</button>
+              </div>
+              <div class="ftabs gr-modo" id="gr-cf-modo">
+                <button class="ftab active" onclick="setGrafModo('cf','lineas')">Líneas</button>
+                <button class="ftab" onclick="setGrafModo('cf','apilado')">Apilado</button>
+              </div>
+            </div>
+          </div>
+          <div class="gr-sel" id="gr-cf-sel"></div>
+          <div class="chart-wrap gr-wrap" id="gr-cf-wrap">
+            <canvas id="cf-chart"></canvas>
+            <div class="gr-empty" id="gr-cf-empty"></div>
+          </div>
+        </div>
+
         <div class="bento">
           <div class="tile c-6">
-            <div class="tile-hd"><span class="tile-l">Distribución por tipo</span></div>
-            <div class="chart-wrap"><canvas id="donut-chart2"></canvas></div>
+            <div class="tile-hd"><span class="tile-l">Distribución por tipo</span><span class="tile-aside">Hoy</span></div>
+            <div class="chart-wrap" id="donut-wrap">
+              <canvas id="donut-chart2"></canvas>
+              <div class="gr-empty" id="donut-empty"></div>
+            </div>
+            <div class="gr-leg" id="donut-leg"></div>
           </div>
           <div class="tile c-6">
-            <div class="tile-hd"><span class="tile-l">Cashflow neto mensual</span></div>
-            <div class="chart-wrap"><canvas id="activo-chart"></canvas></div>
+            <div class="tile-hd"><span class="tile-l">Cashflow neto mensual por activo</span><span class="tile-aside">Hoy</span></div>
+            <div class="chart-wrap gr-bars" id="activo-wrap">
+              <canvas id="activo-chart"></canvas>
+              <div class="gr-empty" id="activo-empty"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1406,6 +1531,14 @@ input[type=range].crypto::-moz-range-thumb{
                   <option value="estructural">Estructural (gastos recurrentes)</option>
                 </select>
                 <p class="hint">El modo anual usa los ingresos, las facturas y los intereses reales del ejercicio. El estructural ignora las facturas puntuales y muestra el cashflow recurrente.</p>
+              </div>
+              <div class="ef span6">
+                <label>Snapshot automático mensual</label>
+                <select id="cfg-autoSnap">
+                  <option value="si">Activado</option>
+                  <option value="no">Desactivado</option>
+                </select>
+                <p class="hint">Si no existe ningún snapshot del mes en curso, la app guarda uno automáticamente al entrar y al guardar cambios. Así las gráficas tienen un punto por mes sin pulsar Snapshot.</p>
               </div>
             </div>
             <div class="btn-row" style="margin-top:12px;">
@@ -1722,7 +1855,7 @@ var saveTimer = null;
 var isLoading = false;
 var editInvId = null, editPropId = null, editLiqId = null;
 var invFilter = 'todos';
-var mainChart = null, donutChart2 = null, activoChart = null;
+var mainChart = null, cfChart = null, donutChart2 = null, activoChart = null;
 var simFondo = 3.5, simCrypto = 0;
 
 var S = {
@@ -1730,7 +1863,7 @@ var S = {
   propiedades: [],
   snaps: [],
   liquido: [],
-  config: { baseIRPF: 0, cfInmoModo: 'anio' },
+  config: { baseIRPF: 0, cfInmoModo: 'anio', autoSnap: true },
   objetivo: { partidas: [] },
   _savedAt: 0
 };
@@ -2500,6 +2633,7 @@ function closeSidebar() {
    ============================================================ */
 function trySave() {
   invalidateCalcProp();
+  autoSnapCheck();
   S._savedAt = Date.now();
   Store.saveLocal(S);
   setSyncStatus('busy');
@@ -2530,6 +2664,9 @@ async function tryLoad() {
     setSyncStatus('ok');
   }
   isLoading = false;
+  // Punto mensual automático: si el mes en curso no tiene snapshot, lo crea
+  // antes del primer render para que las gráficas salgan ya completas.
+  if (autoSnapCheck()) trySave();
   renderAll();
 }
 
@@ -2546,13 +2683,14 @@ function mergeState(data) {
 
 // Sanea la configuración (local, cloud o import JSON).
 function sanitizeConfig(c) {
-  var out = { baseIRPF: 0, cfInmoModo: 'anio' };
+  var out = { baseIRPF: 0, cfInmoModo: 'anio', autoSnap: true };
   if (!c || typeof c !== 'object') return out;
   for (var k in c) {
     if (Object.prototype.hasOwnProperty.call(c, k) && out[k] === undefined) out[k] = c[k];
   }
   out.baseIRPF = nv(c.baseIRPF);
   out.cfInmoModo = (c.cfInmoModo === 'estructural') ? 'estructural' : 'anio';
+  out.autoSnap = (c.autoSnap === false || c.autoSnap === 'no') ? false : true;
   return out;
 }
 
@@ -5039,33 +5177,75 @@ function objEditKey(e, id) {
 /* ============================================================
    HISTÓRICO
    ============================================================ */
-function saveSnap() {
-  if (!Auth.isLogged()) return;
+// Construye el snapshot del estado actual. Cada activo guarda además su
+// cashflow neto mensual (`cf` real y `cfPot` potencial) y el snapshot los
+// totales por grupo, para que las gráficas puedan desglosar la evolución.
+function buildSnap(auto) {
   var totalInv = 0, totalProp = 0, totalLiq = 0, cfReal = 0, cfPot = 0;
   var activos = [];
   S.inversiones.forEach(function(inv) {
     var v = nv(inv.valor);
+    var cf = getCFInv(inv), cfp = getCFPotInv(inv);
     totalInv += v;
-    cfReal += getCFInv(inv);
-    cfPot += getCFPotInv(inv);
-    activos.push({ id: inv.id, nombre: inv.nombre, tipo: inv.tipo, valor: v });
+    cfReal += cf;
+    cfPot += cfp;
+    activos.push({ id: inv.id, nombre: inv.nombre, tipo: inv.tipo, valor: v, cf: cf, cfPot: cfp });
   });
   S.propiedades.forEach(function(p) {
     var c = calcProp(p);
+    var cf = (p.uso !== 'habitual') ? c.cfNetoMensual : 0;
     totalProp += c.equityProp;
-    if (p.uso !== 'habitual') { cfReal += c.cfNetoMensual; cfPot += c.cfNetoMensual; }
-    activos.push({ id: 'prop_' + p.id, nombre: p.nombre, tipo: 'inmo', valor: c.equityProp });
+    cfReal += cf;
+    cfPot += cf;
+    activos.push({ id: 'prop_' + p.id, nombre: p.nombre, tipo: 'inmo', valor: c.equityProp, cf: cf, cfPot: cf });
   });
   S.liquido.forEach(function(l) {
     var v = nv(l.saldo);
+    var cf = cfNetAhorro(v, nv(l.tae));
     totalLiq += v;
-    cfReal += cfNetAhorro(v, nv(l.tae));
-    cfPot += cfNetAhorro(v, nv(l.tae));
-    activos.push({ id: 'liq_' + l.id, nombre: l.nombre, tipo: l.tipo, valor: v });
+    cfReal += cf;
+    cfPot += cf;
+    activos.push({ id: 'liq_' + l.id, nombre: l.nombre, tipo: l.tipo, valor: v, cf: cf, cfPot: cf });
   });
-  S.snaps.push({ fecha: hoy(), ts: Date.now(), totalPat: totalInv + totalProp + totalLiq, cfReal: cfReal, cfPot: cfPot, activos: activos });
-  trySave(); renderHistorico();
+  return {
+    fecha: hoy(), ts: Date.now(),
+    totalPat: totalInv + totalProp + totalLiq,
+    totalInv: totalInv, totalProp: totalProp, totalLiq: totalLiq,
+    cfReal: cfReal, cfPot: cfPot,
+    activos: activos, auto: !!auto
+  };
+}
+
+function saveSnap() {
+  if (!Auth.isLogged()) return;
+  S.snaps.push(buildSnap(false));
+  trySave(); renderHistorico(); renderGraficasSiVisible();
   toast('Snapshot guardado — ' + hoy());
+}
+
+// Clave del mes natural de un timestamp: 'aaaa-m'.
+function mesClave(ts) {
+  var d = new Date(nv(ts));
+  if (isNaN(d.getTime())) return '';
+  return d.getFullYear() + '-' + (d.getMonth() + 1);
+}
+
+// Snapshot automático: garantiza un punto por mes natural sin depender del
+// botón. Se llama al cargar la app y en cada guardado; no toast, no re-render.
+var _autoSnapBusy = false;
+function autoSnapCheck() {
+  if (_autoSnapBusy) return false;
+  if (!Auth.isLogged()) return false;
+  if (!S.config || S.config.autoSnap === false) return false;
+  if (isLoading) return false;
+  if (!Array.isArray(S.snaps)) S.snaps = [];
+  if (S.inversiones.length === 0 && S.propiedades.length === 0 && S.liquido.length === 0) return false;
+  var k = mesClave(Date.now());
+  var existe = S.snaps.some(function(s){ return s && mesClave(s.ts) === k; });
+  if (existe) return false;
+  _autoSnapBusy = true;
+  try { S.snaps.push(buildSnap(true)); } finally { _autoSnapBusy = false; }
+  return true;
 }
 function delSnap(ts) {
   S.snaps = S.snaps.filter(function(s){ return s.ts !== ts; });
@@ -5079,7 +5259,8 @@ function renderHistorico() {
   var html = '';
   sorted.forEach(function(snap) {
     html += '<div class="snap">';
-    html += '<div><div class="snap-d">' + esc(snap.fecha) + '</div><div class="snap-sub">' + snap.activos.length + ' activos</div></div>';
+    var nAct = Array.isArray(snap.activos) ? snap.activos.length : 0;
+    html += '<div><div class="snap-d">' + esc(snap.fecha) + '</div><div class="snap-sub">' + nAct + ' activos' + (snap.auto ? ' · automático' : '') + '</div></div>';
     html += '<div class="snap-vals">';
     html += '<div class="snap-v"><div class="snap-v-l">Patrimonio</div><div class="snap-v-v">' + eur(snap.totalPat) + '</div></div>';
     html += '<div class="snap-v"><div class="snap-v-l">CF real/mes</div><div class="snap-v-v g">' + eur2(snap.cfReal) + '</div></div>';
@@ -5094,101 +5275,754 @@ function renderHistorico() {
 /* ============================================================
    GRÁFICAS
    ============================================================ */
+
+/* --- Estado de UI (solo sesión, no se persiste) --- */
+var _grafSel = {
+  pat: { total: true, inversiones: true, inmobiliario: true, liquidez: true },
+  cf:  { total: true, inversiones: true, inmobiliario: true, liquidez: true }
+};
+var _grafPer  = { pat: 'todo', cf: 'todo' };
+var _grafModo = { pat: 'lineas', cf: 'lineas' };
+var _grafOpen = { pat: false, cf: false };
+var _grafDisp = { pat: [], cf: [] };
+
+var GRAF_MAG = {
+  pat: { pref: 'gr-pat', canvas: 'main-chart' },
+  cf:  { pref: 'gr-cf',  canvas: 'cf-chart'  }
+};
+var GRAF_MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var GRAF_GRUPOS = ['inversiones', 'inmobiliario', 'liquidez'];
+var GRAF_GRUPO_NOMBRE = { inversiones: 'Inversiones', inmobiliario: 'Inmobiliario', liquidez: 'Liquidez' };
+var GRAF_TIPOS_LIQ = { ahorro: 1, corriente: 1, efectivo: 1 };
+
+/* --- Color: lee el tema desde las variables CSS; el respaldo solo actúa
+       en entornos sin DOM real (tests) --- */
+var _cssVarCache = {};
+function cssVar(name, fallback) {
+  if (_cssVarCache[name] !== undefined) return _cssVarCache[name];
+  var v = '';
+  try {
+    if (typeof getComputedStyle === 'function' && document.documentElement) {
+      v = getComputedStyle(document.documentElement).getPropertyValue(name);
+    }
+  } catch(e) { v = ''; }
+  v = String(v || '').trim() || fallback;
+  _cssVarCache[name] = v;
+  return v;
+}
+function hexRgba(col, a) {
+  var c = String(col == null ? '' : col).trim();
+  if (c.charAt(0) === '#') {
+    if (c.length === 4) c = '#' + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2) + c.charAt(3) + c.charAt(3);
+    var r = parseInt(c.slice(1,3), 16), g = parseInt(c.slice(3,5), 16), b = parseInt(c.slice(5,7), 16);
+    if (isFinite(r) && isFinite(g) && isFinite(b)) return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+  var m = c.match(/rgba?\(([^)]+)\)/);
+  if (m) {
+    var p = m[1].split(',');
+    return 'rgba(' + String(p[0]||0).trim() + ',' + String(p[1]||0).trim() + ',' + String(p[2]||0).trim() + ',' + a + ')';
+  }
+  return c;
+}
+function grafPaleta() {
+  var fb = ['#ff6b35','#4fa6f7','#4ecb9e','#f7c648','#b07cf7','#ff9568','#35c2d8','#e8657f','#9ed04b','#7f8df0'];
+  var out = [];
+  for (var i = 0; i < fb.length; i++) out.push(cssVar('--sr' + (i + 1), fb[i]));
+  return out;
+}
+function grafHash(str) {
+  var s = String(str), h = 0;
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+// Color estable por id (hash sobre la paleta, con sondeo para no repetir tono
+// mientras el conjunto de activos no cambie).
+function grafColorActivos(ids) {
+  var pal = grafPaleta();
+  var orden = (ids || []).map(String).sort();
+  var usados = {}, out = {};
+  orden.forEach(function(id) {
+    var i = grafHash(id) % pal.length, k = 0;
+    while (usados[i] && k < pal.length) { i = (i + 1) % pal.length; k++; }
+    usados[i] = true;
+    out[id] = pal[i];
+  });
+  return out;
+}
+function grafColorSerie(key, cols) {
+  if (key === 'total')        return cssVar('--tx', '#f1f1f7');
+  if (key === 'totalPot')     return cssVar('--am', '#f7c648');
+  if (key === 'inversiones')  return cssVar('--ac', '#ff6b35');
+  if (key === 'inmobiliario') return cssVar('--bl', '#4fa6f7');
+  if (key === 'liquidez')     return cssVar('--g',  '#4ecb9e');
+  return (cols || {})[String(key).slice(2)] || cssVar('--mu', '#7e7e90');
+}
+function grafColorTipo(tipo) {
+  var m = {
+    'fondo':       cssVar('--c-fondo', '#ff6b35'),
+    'fondo-dist':  cssVar('--c-fondo-dist', '#ff9568'),
+    'etf':         cssVar('--c-fondo-dist', '#ff9568'),
+    'crypto':      cssVar('--c-crypto', '#f7c648'),
+    'p2p':         cssVar('--c-p2p', '#4ecb9e'),
+    'inmo':        cssVar('--c-inmo', '#4fa6f7'),
+    'habitual':    cssVar('--c-habitual', '#ff6b35'),
+    'ahorro':      cssVar('--c-liq', '#4ecb9e'),
+    'corriente':   cssVar('--g2', '#65d6ab'),
+    'efectivo':    cssVar('--sr7', '#35c2d8')
+  };
+  return m[tipo] || cssVar('--mu', '#7e7e90');
+}
+
+/* --- Formato compacto para los ejes y el centro del donut --- */
+function eurCompacto(v) {
+  var n = nv(v), a = Math.abs(n);
+  if (a >= 1e6) return (n / 1e6).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' M €';
+  if (a >= 1e3) return (n / 1e3).toLocaleString('es-ES', { maximumFractionDigits: a >= 1e5 ? 0 : 1 }) + ' k €';
+  return Math.round(n).toLocaleString('es-ES') + ' €';
+}
+function mesAnioCorto(ts) {
+  var d = new Date(nv(ts));
+  if (isNaN(d.getTime())) return '';
+  return GRAF_MESES[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
+}
+function grafAnimMs() {
+  try {
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
+  } catch(e) {}
+  return 420;
+}
+
+/* ------------------------------------------------------------
+   SERIES — a partir de los snapshots, sin tocar el DOM
+   ------------------------------------------------------------ */
+function grupoDeActivo(a) {
+  var id = String(a && a.id != null ? a.id : '');
+  var tipo = String(a && a.tipo ? a.tipo : '');
+  if (id.indexOf('liq_') === 0 || GRAF_TIPOS_LIQ[tipo]) return 'liquidez';
+  if (id.indexOf('prop_') === 0 || tipo === 'inmo' || tipo === 'habitual') return 'inmobiliario';
+  return 'inversiones';
+}
+function grafDesde(periodo, ahora) {
+  var d = new Date(ahora || Date.now());
+  if (isNaN(d.getTime())) return null;
+  d.setDate(1);
+  if (periodo === '3m') { d.setMonth(d.getMonth() - 3); return d.getTime(); }
+  if (periodo === '6m') { d.setMonth(d.getMonth() - 6); return d.getTime(); }
+  if (periodo === '1a') { d.setFullYear(d.getFullYear() - 1); return d.getTime(); }
+  return null;
+}
+function grafSerieVacia(key, nombre, grupo, tipo, eliminado, n) {
+  var data = [];
+  for (var i = 0; i < n; i++) data.push(null);
+  return {
+    key: key, nombre: nombre,
+    label: nombre + (eliminado ? ' (eliminado)' : ''),
+    grupo: grupo || '', tipo: tipo || '', eliminado: !!eliminado,
+    data: data, color: ''
+  };
+}
+// Construye las series temporales de los snapshots. Función pura.
+// opts: { periodo:'3m'|'6m'|'1a'|'todo', desde:ts, ahora:ts, vivos:[ids] }
+// Devuelve { puntos:[{ts,fecha,label}], valor:{clave→serie}, cf:{clave→serie},
+//            activos:[meta] }. Claves: 'total', 'totalPot' (solo cf),
+// 'inversiones', 'inmobiliario', 'liquidez' y 'a:<id>' por activo.
+function snapSeries(snaps, opts) {
+  var o = opts || {};
+  var desde = (o.desde !== undefined && o.desde !== null) ? nv(o.desde) : grafDesde(o.periodo || 'todo', o.ahora);
+  var lista = (Array.isArray(snaps) ? snaps.slice() : []).filter(function(s) {
+    return s && typeof s === 'object' && isFinite(parseFloat(s.ts));
+  }).sort(function(a, b) { return nv(a.ts) - nv(b.ts); });
+  if (desde !== null) lista = lista.filter(function(s) { return nv(s.ts) >= desde; });
+
+  var marcaBorrados = !!o.vivos;
+  var vivos = {};
+  if (marcaBorrados) (o.vivos || []).forEach(function(id) { vivos[String(id)] = true; });
+
+  var puntos = lista.map(function(s) {
+    return { ts: nv(s.ts), fecha: String(s.fecha || ''), label: mesAnioCorto(s.ts) };
+  });
+  var n = puntos.length;
+
+  // Metadatos de activos: nombre y tipo del último snapshot en que aparecen.
+  var meta = {}, ids = [];
+  lista.forEach(function(s) {
+    (Array.isArray(s.activos) ? s.activos : []).forEach(function(a) {
+      if (!a || a.id === undefined || a.id === null) return;
+      var id = String(a.id);
+      if (!meta[id]) { meta[id] = { id: id, key: 'a:' + id, nombre: '', tipo: '', grupo: 'inversiones', ultimo: 0 }; ids.push(id); }
+      var nom = String(a.nombre == null ? '' : a.nombre);
+      if (nom) meta[id].nombre = nom;
+      if (a.tipo) meta[id].tipo = String(a.tipo);
+      meta[id].grupo = grupoDeActivo(a);
+      meta[id].ultimo = nv(a.valor);
+    });
+  });
+  ids.sort(function(x, y) {
+    var gx = GRAF_GRUPOS.indexOf(meta[x].grupo), gy = GRAF_GRUPOS.indexOf(meta[y].grupo);
+    if (gx !== gy) return gx - gy;
+    if (meta[y].ultimo !== meta[x].ultimo) return meta[y].ultimo - meta[x].ultimo;
+    return meta[x].nombre < meta[y].nombre ? -1 : (meta[x].nombre > meta[y].nombre ? 1 : 0);
+  });
+
+  var valor = {}, cf = {};
+  valor.total = grafSerieVacia('total', 'Total', '', '', false, n);
+  cf.total    = grafSerieVacia('total', 'Total real', '', '', false, n);
+  cf.totalPot = grafSerieVacia('totalPot', 'Total potencial', '', '', false, n);
+  GRAF_GRUPOS.forEach(function(g) {
+    valor[g] = grafSerieVacia(g, GRAF_GRUPO_NOMBRE[g], g, '', false, n);
+    cf[g]    = grafSerieVacia(g, GRAF_GRUPO_NOMBRE[g], g, '', false, n);
+  });
+  var activos = [];
+  ids.forEach(function(id) {
+    var m = meta[id];
+    m.eliminado = marcaBorrados ? !vivos[id] : false;
+    m.label = (m.nombre || id) + (m.eliminado ? ' (eliminado)' : '');
+    valor[m.key] = grafSerieVacia(m.key, m.nombre || id, m.grupo, m.tipo, m.eliminado, n);
+    cf[m.key]    = grafSerieVacia(m.key, m.nombre || id, m.grupo, m.tipo, m.eliminado, n);
+    activos.push(m);
+  });
+
+  lista.forEach(function(s, i) {
+    var acts = Array.isArray(s.activos) ? s.activos : [];
+    // Snapshots antiguos no guardan totales por grupo: se derivan de los activos.
+    var tieneTot = isFinite(parseFloat(s.totalInv)) && isFinite(parseFloat(s.totalProp)) && isFinite(parseFloat(s.totalLiq));
+    var gv = { inversiones: 0, inmobiliario: 0, liquidez: 0 };
+    var gc = { inversiones: null, inmobiliario: null, liquidez: null };
+    acts.forEach(function(a) {
+      if (!a || a.id === undefined || a.id === null) return;
+      var g = grupoDeActivo(a);
+      var key = 'a:' + String(a.id);
+      var tieneCF = isFinite(parseFloat(a.cf));
+      if (!tieneTot) gv[g] += nv(a.valor);
+      if (tieneCF) gc[g] = nv(gc[g]) + nv(a.cf);
+      if (valor[key]) valor[key].data[i] = nv(a.valor);
+      if (cf[key])    cf[key].data[i]    = tieneCF ? nv(a.cf) : null;
+    });
+    if (tieneTot) {
+      gv.inversiones  = nv(s.totalInv);
+      gv.inmobiliario = nv(s.totalProp);
+      gv.liquidez     = nv(s.totalLiq);
+    }
+    valor.total.data[i] = isFinite(parseFloat(s.totalPat))
+      ? nv(s.totalPat)
+      : (gv.inversiones + gv.inmobiliario + gv.liquidez);
+    cf.total.data[i]    = isFinite(parseFloat(s.cfReal)) ? nv(s.cfReal) : null;
+    cf.totalPot.data[i] = isFinite(parseFloat(s.cfPot))  ? nv(s.cfPot)  : null;
+    GRAF_GRUPOS.forEach(function(g) {
+      valor[g].data[i] = gv[g];
+      cf[g].data[i]    = gc[g];
+    });
+  });
+
+  return { puntos: puntos, valor: valor, cf: cf, activos: activos };
+}
+function grafTieneDatos(s) {
+  if (!s || !s.data) return false;
+  for (var i = 0; i < s.data.length; i++) {
+    if (s.data[i] !== null && s.data[i] !== undefined && nv(s.data[i]) !== 0) return true;
+  }
+  return false;
+}
+function idsActivosActuales() {
+  var ids = [];
+  S.inversiones.forEach(function(inv) { ids.push(String(inv.id)); });
+  S.propiedades.forEach(function(p) { ids.push('prop_' + p.id); });
+  S.liquido.forEach(function(l) { ids.push('liq_' + l.id); });
+  return ids;
+}
+
+/* ------------------------------------------------------------
+   RENDER
+   ------------------------------------------------------------ */
 function renderGraficas() {
-  renderMainChart();
+  renderGrafEvo('pat');
+  renderGrafEvo('cf');
   renderDonut2();
   renderActivoChart();
 }
-function chartCommonOpts() {
-  return {
-    backgroundColor: 'rgba(34,34,46,.95)',
-    borderColor: 'rgba(255,255,255,.10)',
-    borderWidth: 1, padding: 10, cornerRadius: 8,
-    titleColor: '#e8e8f0', bodyColor: '#b8b8c8'
-  };
+function renderGraficasSiVisible() {
+  var p = document.getElementById('tab-graficas');
+  if (p && p.classList && p.classList.contains('active')) renderGraficas();
 }
-function renderMainChart() {
-  if (mainChart) { try { mainChart.destroy(); } catch(e) {} }
-  var ctx = document.getElementById('main-chart');
-  if (!ctx) return;
-  var sorted = S.snaps.slice().sort(function(a,b){ return a.ts - b.ts; });
-  var labels = sorted.map(function(s){ return s.fecha; });
-  var patData = sorted.map(function(s){ return s.totalPat; });
-  var cfData = sorted.map(function(s){ return s.cfReal; });
-  if (labels.length === 0) { ctx.parentElement.innerHTML = '<div class="empty">Sin registros. Pulsa Snapshot en la barra superior para ver la evolución.</div>'; return; }
-  mainChart = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: labels,
-      datasets: [
-        { label: 'Patrimonio', data: patData, borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,.1)', tension: .3, fill: true, yAxisID: 'y' },
-        { label: 'CF real/mes', data: cfData, borderColor: '#4ecb9e', backgroundColor: 'rgba(78,203,158,.08)', tension: .3, fill: false, yAxisID: 'y1' }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#7a7a8a', font: { size: 11 } } }, tooltip: chartCommonOpts() },
-      scales: {
-        x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#7a7a8a' } },
-        y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#7a7a8a' } },
-        y1: { position: 'right', grid: { display: false }, ticks: { color: '#4ecb9e' } }
-      }
+function grafDestroy(mag) {
+  if (mag === 'pat' && mainChart) { try { mainChart.destroy(); } catch(e) {} mainChart = null; }
+  if (mag === 'cf'  && cfChart)   { try { cfChart.destroy();   } catch(e) {} cfChart = null; }
+}
+function grafMarcaControles(mag) {
+  var pref = GRAF_MAG[mag].pref;
+  var pares = [
+    [pref + '-per',  ['3m', '6m', '1a', 'todo'], _grafPer[mag]],
+    [pref + '-modo', ['lineas', 'apilado'],      _grafModo[mag]]
+  ];
+  pares.forEach(function(par) {
+    var box = document.getElementById(par[0]);
+    if (!box || !box.querySelectorAll) return;
+    var tabs = box.querySelectorAll('.ftab');
+    for (var i = 0; i < tabs.length; i++) {
+      if (par[1][i] === par[2]) tabs[i].classList.add('active');
+      else tabs[i].classList.remove('active');
     }
   });
 }
+function setGrafPeriodo(mag, per) { if (!GRAF_MAG[mag]) return; _grafPer[mag] = per; renderGrafEvo(mag); }
+function setGrafModo(mag, modo)   { if (!GRAF_MAG[mag]) return; _grafModo[mag] = modo; renderGrafEvo(mag); }
+function toggleGrafActivos(mag)   { if (!GRAF_MAG[mag]) return; _grafOpen[mag] = !_grafOpen[mag]; renderGrafEvo(mag); }
+function toggleGrafSerie(mag, idx) {
+  var s = (_grafDisp[mag] || [])[idx];
+  if (!s) return;
+  if (_grafSel[mag][s.key]) delete _grafSel[mag][s.key];
+  else _grafSel[mag][s.key] = true;
+  renderGrafEvo(mag);
+}
+function grafChipKey(e, mag, idx) {
+  if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleGrafSerie(mag, idx); }
+}
+
+function grafChipHTML(mag, s, idx, on) {
+  var col = s.color;
+  var st = on ? 'color:' + col + ';background:' + hexRgba(col, .14) + ';border-color:' + hexRgba(col, .34) + ';' : '';
+  return '<span class="chip gr-chip' + (on ? ' on' : ' mu') + '" role="button" tabindex="0"' +
+    ' aria-pressed="' + (on ? 'true' : 'false') + '"' + (st ? ' style="' + st + '"' : '') +
+    ' onclick="toggleGrafSerie(\'' + mag + '\',' + idx + ')"' +
+    ' onkeydown="grafChipKey(event,\'' + mag + '\',' + idx + ')"' +
+    ' title="' + esc(s.label) + '">' +
+    '<i class="gr-dot" style="background:' + col + ';"></i><span class="gr-chip-n">' + esc(s.label) + '</span></span>';
+}
+function grafSelHTML(mag, disp, onMap) {
+  var base = '', acts = '', nAct = 0;
+  disp.forEach(function(s, i) {
+    var chip = grafChipHTML(mag, s, i, !!onMap[s.key]);
+    if (String(s.key).indexOf('a:') === 0) { acts += chip; nAct++; }
+    else base += chip;
+  });
+  var idAct = GRAF_MAG[mag].pref + '-act';
+  var h = '<div class="gr-chips">' + base;
+  if (nAct) {
+    h += '<button class="gr-more" aria-expanded="' + (_grafOpen[mag] ? 'true' : 'false') + '" aria-controls="' + idAct + '"' +
+      ' onclick="toggleGrafActivos(\'' + mag + '\')">Por activo (' + nAct + ')' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></button>';
+  }
+  h += '</div>';
+  if (nAct) {
+    h += '<div class="gr-chips gr-chips-act' + (_grafOpen[mag] ? ' open' : '') + '" id="' + idAct + '">' + acts + '</div>';
+  }
+  return h;
+}
+
+function renderGrafEvo(mag) {
+  var cfg = GRAF_MAG[mag];
+  if (!cfg) return;
+  grafDestroy(mag);
+  grafMarcaControles(mag);
+  var canvas = document.getElementById(cfg.canvas);
+  var wrap   = document.getElementById(cfg.pref + '-wrap');
+  var selBox = document.getElementById(cfg.pref + '-sel');
+  var valEl  = document.getElementById(cfg.pref + '-val');
+  var dltEl  = document.getElementById(cfg.pref + '-delta');
+  var subEl  = document.getElementById(cfg.pref + '-sub');
+  if (!canvas) return;
+
+  var ser = snapSeries(S.snaps, { periodo: _grafPer[mag], vivos: idsActivosActuales() });
+  var mapa = (mag === 'cf') ? ser.cf : ser.valor;
+  var cols = grafColorActivos(ser.activos.map(function(a) { return a.id; }));
+  var fmt = (mag === 'cf') ? eur2 : eur;
+
+  // Series disponibles en orden canónico: totales, grupos y activos con datos.
+  var disp = [];
+  function add(key) {
+    var s = mapa[key];
+    if (!s) return;
+    if (key !== 'total' && !grafTieneDatos(s)) return;
+    s.color = grafColorSerie(key, cols);
+    disp.push(s);
+  }
+  add('total');
+  if (mag === 'cf') add('totalPot');
+  GRAF_GRUPOS.forEach(add);
+  ser.activos.forEach(function(a) { add(a.key); });
+  _grafDisp[mag] = disp;
+
+  // Estado vacío: con menos de dos puntos no hay evolución que dibujar.
+  if (ser.puntos.length < 2) {
+    if (wrap && wrap.classList) wrap.classList.add('gr-vacio');
+    var emp = document.getElementById(cfg.pref + '-empty');
+    if (emp) {
+      var nSnaps = Array.isArray(S.snaps) ? S.snaps.length : 0;
+      emp.innerHTML = '<div class="gr-empty-t">' + (nSnaps === 0
+        ? 'Todavía no hay snapshots. Guarda el primero y la app irá añadiendo un punto cada mes.'
+        : 'Hacen falta al menos dos snapshots en el periodo elegido para dibujar la evolución.') + '</div>' +
+        '<button class="btn bp sm" onclick="saveSnap()">Guardar snapshot ahora</button>';
+    }
+    if (selBox) selBox.innerHTML = '';
+    if (valEl) valEl.textContent = '—';
+    if (dltEl) { dltEl.className = 'chip mu'; dltEl.textContent = ''; dltEl.style.display = 'none'; }
+    if (subEl) subEl.textContent = (Array.isArray(S.snaps) && S.snaps.length === 1) ? '1 snapshot guardado' : 'Sin snapshots en el periodo';
+    return;
+  }
+  if (wrap && wrap.classList) wrap.classList.remove('gr-vacio');
+
+  // Selección: ignora claves que ya no existen y garantiza una serie activa.
+  var sel = disp.filter(function(s) { return !!_grafSel[mag][s.key]; });
+  if (sel.length === 0 && disp.length) { _grafSel[mag][disp[0].key] = true; sel = [disp[0]]; }
+  var onMap = {};
+  sel.forEach(function(s) { onMap[s.key] = true; });
+  if (selBox) selBox.innerHTML = grafSelHTML(mag, disp, onMap);
+
+  // KPI: primera serie seleccionada, valor actual y variación del periodo.
+  var p = sel[0];
+  var vals = p.data.filter(function(v) { return v !== null && v !== undefined; });
+  var cur = vals.length ? nv(vals[vals.length - 1]) : 0;
+  var ini = vals.length ? nv(vals[0]) : 0;
+  var d = cur - ini;
+  var pctv = (ini !== 0) ? (d / Math.abs(ini) * 100) : null;
+  if (valEl) valEl.textContent = fmt(cur);
+  if (dltEl) {
+    dltEl.style.display = '';
+    dltEl.className = 'chip ' + (d > 0.005 ? 'g' : (d < -0.005 ? 'r' : 'mu'));
+    dltEl.textContent = (d > 0 ? '+' : '') + fmt(d) + (pctv === null ? '' : ' · ' + (d > 0 ? '+' : '') + pct1(pctv));
+  }
+  if (subEl) {
+    subEl.textContent = p.label + ' · ' + ser.puntos[0].label + ' – ' + ser.puntos[ser.puntos.length - 1].label +
+      ' · ' + ser.puntos.length + ' snapshots';
+  }
+
+  grafPintar(mag, ser, sel, canvas);
+}
+
+function grafGradiente(col, alpha) {
+  return function(c) {
+    var ch = c && c.chart;
+    if (!ch || !ch.ctx || !ch.chartArea || !ch.ctx.createLinearGradient) return hexRgba(col, alpha);
+    var a = ch.chartArea;
+    var g = ch.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+    g.addColorStop(0, hexRgba(col, alpha));
+    g.addColorStop(1, hexRgba(col, 0));
+    return g;
+  };
+}
+// Crosshair: línea vertical punteada en el punto activo (ratón o dedo).
+var grafCrosshair = {
+  id: 'grafCrosshair',
+  afterDatasetsDraw: function(chart) {
+    var act = (chart.getActiveElements ? chart.getActiveElements() : []) || [];
+    if (!act.length || !chart.chartArea || !chart.ctx) return;
+    var x = act[0] && act[0].element ? act[0].element.x : null;
+    if (x === null || x === undefined) return;
+    var c = chart.ctx, a = chart.chartArea;
+    c.save();
+    c.beginPath();
+    c.setLineDash([4, 4]);
+    c.lineWidth = 1;
+    c.strokeStyle = 'rgba(255,255,255,.2)';
+    c.moveTo(x, a.top);
+    c.lineTo(x, a.bottom);
+    c.stroke();
+    c.restore();
+  }
+};
+function grafTooltip(mag, puntos) {
+  var fmt = (mag === 'cf') ? eur2 : eur;
+  return {
+    backgroundColor: '#22222e',
+    borderColor: '#2e2e3e',
+    borderWidth: 1,
+    padding: 11,
+    cornerRadius: 10,
+    titleColor: cssVar('--tx', '#f1f1f7'),
+    bodyColor: cssVar('--tx2', '#c4c4d2'),
+    footerColor: cssVar('--mu', '#7e7e90'),
+    titleFont: { size: 11.5, weight: '700' },
+    bodyFont: { size: 11.5 },
+    footerFont: { size: 10.5, weight: '600' },
+    usePointStyle: true,
+    boxWidth: 7, boxHeight: 7, boxPadding: 4,
+    callbacks: {
+      title: function(items) {
+        var i = (items && items.length) ? items[0].dataIndex : -1;
+        var pt = puntos[i];
+        return pt ? (pt.fecha || pt.label) : '';
+      },
+      label: function(it) {
+        if (it.parsed.y === null || it.parsed.y === undefined) return '';
+        return ' ' + it.dataset.label + ': ' + fmt(it.parsed.y);
+      },
+      footer: function(items) {
+        var t = 0, n = 0;
+        (items || []).forEach(function(it) {
+          if (it.dataset && it.dataset.esTotal) return;
+          if (it.parsed.y === null || it.parsed.y === undefined) return;
+          t += nv(it.parsed.y); n++;
+        });
+        return n >= 2 ? 'Suma: ' + fmt(t) : '';
+      }
+    }
+  };
+}
+function grafPintar(mag, ser, sel, canvas) {
+  var apilado = _grafModo[mag] === 'apilado';
+  // En apilado el total sobra: lo que se apila son sus componentes.
+  var fuente = apilado ? sel.filter(function(s) { return s.key !== 'total' && s.key !== 'totalPot'; }) : sel;
+  if (!fuente.length) fuente = sel;
+  // En líneas, degradado bajo cada serie (más tenue cuantas más haya);
+  // en apilado, relleno plano para que cada banda se lea de un vistazo.
+  var alpha = fuente.length <= 2 ? .35 : (fuente.length <= 4 ? .18 : .1);
+  var gridCol = 'rgba(46,46,62,.4)';
+  var tickCol = cssVar('--mu', '#7e7e90');
+  var datasets = fuente.map(function(s, i) {
+    var esTot = (s.key === 'total' || s.key === 'totalPot');
+    return {
+      label: s.label,
+      data: s.data,
+      borderColor: s.color,
+      backgroundColor: apilado ? hexRgba(s.color, .48) : grafGradiente(s.color, alpha),
+      borderWidth: 2,
+      borderDash: (s.key === 'totalPot') ? [5, 4] : [],
+      tension: .35,
+      // Apilado: cada banda se rellena contra la anterior, no contra el eje.
+      fill: apilado ? (i === 0 ? 'origin' : '-1') : true,
+      spanGaps: false,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      pointBackgroundColor: s.color,
+      pointHoverBackgroundColor: s.color,
+      pointHoverBorderColor: cssVar('--bg', '#08080c'),
+      pointHoverBorderWidth: 2,
+      order: esTot ? 0 : 1,
+      esTotal: esTot
+    };
+  });
+  var chart = new Chart(canvas, {
+    type: 'line',
+    data: { labels: ser.puntos.map(function(p) { return p.label; }), datasets: datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: grafAnimMs(), easing: 'easeOutQuart' },
+      interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: 8, right: 6, bottom: 0, left: 0 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: grafTooltip(mag, ser.puntos)
+      },
+      scales: {
+        x: {
+          stacked: apilado,
+          grid: { display: false },
+          border: { display: false },
+          ticks: { color: tickCol, font: { size: 10.5, weight: '600' }, maxRotation: 0, autoSkipPadding: 14 }
+        },
+        y: {
+          stacked: apilado,
+          beginAtZero: apilado,
+          grid: {
+            drawTicks: false,
+            lineWidth: 1,
+            color: function(c) { return (c && c.tick && nv(c.tick.value) === 0) ? 'rgba(126,126,144,.5)' : gridCol; }
+          },
+          border: { display: false },
+          ticks: { color: tickCol, font: { size: 10.5 }, padding: 10, maxTicksLimit: 6, callback: function(v) { return eurCompacto(v); } }
+        }
+      }
+    },
+    plugins: [grafCrosshair]
+  });
+  if (mag === 'cf') cfChart = chart; else mainChart = chart;
+}
+
+/* --- Donut: distribución por tipo, total en el centro y leyenda en chips --- */
+var grafDonutCentro = {
+  id: 'grafDonutCentro',
+  afterDatasetsDraw: function(chart) {
+    var o = (chart.options && chart.options.plugins) ? chart.options.plugins.grafDonutCentro : null;
+    if (!o || !chart.chartArea || !chart.ctx) return;
+    var c = chart.ctx, a = chart.chartArea;
+    var x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+    c.save();
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = o.labelColor || '#7e7e90';
+    c.font = '700 10px Inter, system-ui, sans-serif';
+    c.fillText(String(o.label || ''), x, y - 15);
+    c.fillStyle = o.valueColor || '#f1f1f7';
+    c.font = '800 19px Inter, system-ui, sans-serif';
+    c.fillText(eurCompacto(o.total), x, y + 5);
+    c.restore();
+  }
+};
 function renderDonut2() {
-  if (donutChart2) { try { donutChart2.destroy(); } catch(e) {} }
-  var ctx = document.getElementById('donut-chart2');
+  if (donutChart2) { try { donutChart2.destroy(); } catch(e) {} donutChart2 = null; }
+  var ctx  = document.getElementById('donut-chart2');
+  var wrap = document.getElementById('donut-wrap');
+  var leg  = document.getElementById('donut-leg');
   if (!ctx) return;
-  var tipos = { 'fondo':0,'fondo-dist':0,'etf':0,'crypto':0,'p2p':0,'inmo':0,'ahorro':0,'corriente':0,'efectivo':0 };
-  S.inversiones.forEach(function(inv){ tipos[inv.tipo] = (tipos[inv.tipo]||0) + nv(inv.valor); });
-  S.propiedades.forEach(function(p){ tipos['inmo'] += nv(p.valor); });
-  S.liquido.forEach(function(l){ tipos[l.tipo] = (tipos[l.tipo]||0) + nv(l.saldo); });
-  var labels = [], data = [], colors = [];
-  var colorMap = {'fondo':'#ff6b35','fondo-dist':'#ff9568','etf':'#ff7e4d','crypto':'#f7c648','p2p':'#4ecb9e','inmo':'#4fa6f7','ahorro':'#4ecb9e','corriente':'#6be0b8','efectivo':'#aeefd4'};
-  var nameMap = {'fondo':'Fondo Acum','fondo-dist':'Fondo Dist','etf':'ETF','crypto':'Crypto','p2p':'P2P','inmo':'Inmobiliario','ahorro':'Ahorro','corriente':'Corriente','efectivo':'Efectivo'};
-  Object.keys(tipos).forEach(function(k){ if(tipos[k]>0){labels.push(nameMap[k]||k);data.push(tipos[k]);colors.push(colorMap[k]||'#888899');} });
-  if (data.length === 0) { ctx.parentElement.innerHTML = '<div class="empty">Sin datos</div>'; return; }
+  var orden = ['fondo', 'fondo-dist', 'etf', 'crypto', 'p2p', 'inmo', 'ahorro', 'corriente', 'efectivo'];
+  var tipos = {}, extra = [];
+  orden.forEach(function(k) { tipos[k] = 0; });
+  function acum(tipo, v) {
+    var t = String(tipo || 'otros');
+    if (tipos[t] === undefined) { tipos[t] = 0; extra.push(t); }
+    tipos[t] += nv(v);
+  }
+  S.inversiones.forEach(function(inv) { acum(inv.tipo, inv.valor); });
+  S.propiedades.forEach(function(p) { acum('inmo', calcProp(p).equityProp); });
+  S.liquido.forEach(function(l) { acum(l.tipo, l.saldo); });
+
+  var labels = [], data = [], colors = [], total = 0;
+  orden.concat(extra).forEach(function(k) {
+    if (tipos[k] <= 0) return;
+    labels.push(tipoLabel(k));
+    data.push(tipos[k]);
+    colors.push(grafColorTipo(k));
+    total += tipos[k];
+  });
+  if (data.length === 0) {
+    if (wrap && wrap.classList) wrap.classList.add('gr-vacio');
+    var emp = document.getElementById('donut-empty');
+    if (emp) emp.innerHTML = '<div class="gr-empty-t">Sin activos registrados todavía.</div>';
+    if (leg) leg.innerHTML = '';
+    return;
+  }
+  if (wrap && wrap.classList) wrap.classList.remove('gr-vacio');
+
   donutChart2 = new Chart(ctx, {
     type: 'doughnut',
-    data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#08080c', hoverOffset: 8, hoverBorderColor: '#13131c' }] },
-    options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: '#7a7a8a', font: { size: 11 }, padding: 12 } }, tooltip: chartCommonOpts() } }
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderWidth: 2,
+        borderColor: cssVar('--bg', '#08080c'),
+        hoverOffset: 10,
+        hoverBorderColor: cssVar('--s3', '#22222e'),
+        spacing: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      animation: { duration: grafAnimMs() },
+      plugins: {
+        legend: { display: false },
+        grafDonutCentro: {
+          total: total, label: 'Patrimonio',
+          labelColor: cssVar('--mu', '#7e7e90'),
+          valueColor: cssVar('--tx', '#f1f1f7')
+        },
+        tooltip: {
+          backgroundColor: '#22222e',
+          borderColor: '#2e2e3e',
+          borderWidth: 1,
+          padding: 11,
+          cornerRadius: 10,
+          titleColor: cssVar('--tx', '#f1f1f7'),
+          bodyColor: cssVar('--tx2', '#c4c4d2'),
+          titleFont: { size: 11.5, weight: '700' },
+          bodyFont: { size: 11.5 },
+          usePointStyle: true,
+          boxWidth: 7, boxHeight: 7, boxPadding: 4,
+          callbacks: {
+            label: function(it) {
+              var v = nv(it.parsed);
+              return ' ' + eur(v) + ' · ' + pct1(total > 0 ? v / total * 100 : 0);
+            }
+          }
+        }
+      }
+    },
+    plugins: [grafDonutCentro]
   });
+
+  if (leg) {
+    leg.innerHTML = labels.map(function(l, i) {
+      return '<span class="gr-leg-i"><i class="gr-dot" style="background:' + colors[i] + ';"></i>' +
+        '<span class="gr-leg-n">' + esc(l) + '</span>' +
+        '<span class="gr-leg-v">' + pct1(total > 0 ? data[i] / total * 100 : 0) + '</span></span>';
+    }).join('');
+  }
 }
+
+/* --- Barras horizontales: cashflow neto mensual por activo --- */
 function renderActivoChart() {
-  if (activoChart) { try { activoChart.destroy(); } catch(e) {} }
-  var ctx = document.getElementById('activo-chart');
+  if (activoChart) { try { activoChart.destroy(); } catch(e) {} activoChart = null; }
+  var ctx  = document.getElementById('activo-chart');
+  var wrap = document.getElementById('activo-wrap');
   if (!ctx) return;
-  var labels = [], vals = [], colors = [];
+  var items = [];
   S.inversiones.forEach(function(inv) {
     var cf = getCFInv(inv) || getCFPotInv(inv);
-    labels.push(inv.nombre.substring(0,16));
-    vals.push(parseFloat(cf.toFixed(2)));
-    colors.push(cf >= 0 ? 'rgba(78,203,158,.75)' : 'rgba(224,92,92,.75)');
+    items.push({ nombre: inv.nombre, tipo: inv.tipo, val: cf });
   });
   S.propiedades.forEach(function(p) {
     var c = calcProp(p);
-    labels.push(p.nombre.substring(0,16));
-    vals.push(parseFloat(c.cfNetoMensual.toFixed(2)));
-    colors.push(c.cfNetoMensual >= 0 ? 'rgba(79,166,247,.75)' : 'rgba(224,92,92,.75)');
+    items.push({ nombre: p.nombre, tipo: (p.uso === 'habitual') ? 'habitual' : 'inmo', val: c.cfNetoMensual });
   });
   S.liquido.forEach(function(l) {
-    var cf = cfNetAhorro(nv(l.saldo),nv(l.tae));
-    if(cf > 0){ labels.push(l.nombre.substring(0,16)); vals.push(parseFloat(cf.toFixed(2))); colors.push('rgba(78,203,158,.6)'); }
+    items.push({ nombre: l.nombre, tipo: l.tipo, val: cfNetAhorro(nv(l.saldo), nv(l.tae)) });
   });
-  if (vals.length === 0) { ctx.parentElement.innerHTML = '<div class="empty">Sin datos de cashflow</div>'; return; }
-  var items = labels.map(function(l,i){ return {label:l, val:vals[i], color:colors[i]}; });
-  items.sort(function(a,b){ return b.val - a.val; });
-  labels = items.map(function(x){ return x.label; });
-  vals = items.map(function(x){ return x.val; });
-  colors = items.map(function(x){ return x.color; });
+  items = items.filter(function(x) { return Math.abs(nv(x.val)) >= 0.005; });
+  if (items.length === 0) {
+    if (wrap && wrap.classList) wrap.classList.add('gr-vacio');
+    var emp = document.getElementById('activo-empty');
+    if (emp) emp.innerHTML = '<div class="gr-empty-t">Sin cashflow registrado todavía.</div>';
+    return;
+  }
+  if (wrap && wrap.classList) wrap.classList.remove('gr-vacio');
+  items.sort(function(a, b) { return nv(b.val) - nv(a.val); });
+
+  var rojo = cssVar('--r', '#e05c5c');
+  var tickCol = cssVar('--mu', '#7e7e90');
   activoChart = new Chart(ctx, {
     type: 'bar',
-    data: { labels: labels, datasets: [{ data: vals, backgroundColor: colors, borderRadius: 5 }] },
+    data: {
+      labels: items.map(function(x) { return String(x.nombre || '').length > 18 ? String(x.nombre).slice(0, 17) + '…' : String(x.nombre || ''); }),
+      datasets: [{
+        data: items.map(function(x) { return parseFloat(nv(x.val).toFixed(2)); }),
+        backgroundColor: items.map(function(x) { return hexRgba(nv(x.val) < 0 ? rojo : grafColorTipo(x.tipo), .82); }),
+        hoverBackgroundColor: items.map(function(x) { return nv(x.val) < 0 ? rojo : grafColorTipo(x.tipo); }),
+        borderRadius: 5,
+        borderSkipped: false,
+        barPercentage: .78,
+        categoryPercentage: .82
+      }]
+    },
     options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: chartCommonOpts() },
-      scales: { x: { grid: { display: false }, ticks: { color: '#7a7a8a', font: { size: 10 } } }, y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#7a7a8a' } } }
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: grafAnimMs(), easing: 'easeOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#22222e',
+          borderColor: '#2e2e3e',
+          borderWidth: 1,
+          padding: 11,
+          cornerRadius: 10,
+          titleColor: cssVar('--tx', '#f1f1f7'),
+          bodyColor: cssVar('--tx2', '#c4c4d2'),
+          titleFont: { size: 11.5, weight: '700' },
+          bodyFont: { size: 11.5 },
+          displayColors: false,
+          callbacks: { label: function(it) { return ' ' + eur2(it.parsed.x) + ' / mes'; } }
+        }
+      },
+      scales: {
+        x: {
+          grid: {
+            drawTicks: false,
+            color: function(c) { return (c && c.tick && nv(c.tick.value) === 0) ? 'rgba(126,126,144,.5)' : 'rgba(46,46,62,.4)'; }
+          },
+          border: { display: false },
+          ticks: { color: tickCol, font: { size: 10 }, padding: 6, maxTicksLimit: 6, callback: function(v) { return eurCompacto(v); } }
+        },
+        y: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { color: tickCol, font: { size: 10.5, weight: '600' }, crossAlign: 'far' }
+        }
+      }
     }
   });
 }
@@ -5222,13 +6056,17 @@ function loadConfigForm() {
   document.getElementById('cfg-baseIRPF').value = (S.config && S.config.baseIRPF) ? S.config.baseIRPF : '';
   var sel = document.getElementById('cfg-cfInmoModo');
   if (sel) sel.value = (S.config && S.config.cfInmoModo === 'estructural') ? 'estructural' : 'anio';
+  var aut = document.getElementById('cfg-autoSnap');
+  if (aut) aut.value = (S.config && S.config.autoSnap === false) ? 'no' : 'si';
   previewIRPF();
 }
 function saveConfig() {
-  if (!S.config) S.config = { baseIRPF: 0, cfInmoModo: 'anio' };
+  if (!S.config) S.config = { baseIRPF: 0, cfInmoModo: 'anio', autoSnap: true };
   S.config.baseIRPF = gv('cfg-baseIRPF');
   var sel = document.getElementById('cfg-cfInmoModo');
   S.config.cfInmoModo = (sel && sel.value === 'estructural') ? 'estructural' : 'anio';
+  var aut = document.getElementById('cfg-autoSnap');
+  S.config.autoSnap = !(aut && aut.value === 'no');
   trySave(); renderAll();
   flash('cfg-flash', 'Actualizado');
 }
@@ -5263,7 +6101,7 @@ function borrarTodo() {
   confirmAction('¿Borrar TODOS los datos?', 'Se eliminarán inversiones, propiedades, snapshots y la copia local. Los datos del servidor se borrarán en el próximo guardado. Esta acción no se puede deshacer.', function() {
     confirmAction('Confirmación final', 'Pulsa borrar para confirmar definitivamente.', function() {
       S.propiedades.forEach(borrarFotosDe);
-      S = { inversiones:[], propiedades:[], snaps:[], liquido:[], config:{ baseIRPF:0, cfInmoModo:'anio' }, objetivo:{ partidas:[] }, _savedAt: Date.now() };
+      S = { inversiones:[], propiedades:[], snaps:[], liquido:[], config:{ baseIRPF:0, cfInmoModo:'anio', autoSnap:true }, objetivo:{ partidas:[] }, _savedAt: Date.now() };
       Store.clearLocal();
       trySave();
       Auth.logout();
