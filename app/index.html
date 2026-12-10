@@ -2014,9 +2014,17 @@ function calcHipotecaMensual(p) {
     cuotaActualInfo = { n: pagadas + nLocal, total: pagadas + p.amortiTable.length, fecha: row.fecha || '' };
   } else if (nv(p.tin) && nv(p.plazoAnios)) {
     var capitalFin = nv(p.precioCompra) * (1 - nv(p.pctEntrada)/100);
-    var rf = calcAmortiFrances(capitalFin, nv(p.tin), nv(p.plazoAnios), nv(p.cuotaNum)||1);
+    var nTotal = Math.round(nv(p.plazoAnios) * 12);
+    var numCuota = nv(p.cuotaNum) || 1;
+    // Con fecha de primera cuota, la cuota actual avanza sola cada mes (el saldo y el equity se actualizan).
+    if (p.fechaPrimeraCuota && fechaDesdeISO(p.fechaPrimeraCuota)) {
+      numCuota = Math.max(0, Math.floor(nv(p.cuotasPagadas))) + cuotaActualDesdeFecha(p.fechaPrimeraCuota, nTotal);
+      if (nTotal && numCuota > nTotal) numCuota = nTotal;
+      cuotaActualInfo = { n: numCuota, total: nTotal, fecha: '' };
+    }
+    var rf = calcAmortiFrances(capitalFin, nv(p.tin), nv(p.plazoAnios), numCuota);
     if (rf) { cuotaMensual = rf.cuota; interesesMensual = rf.interesMes; amortiMensual = rf.amortiMes; saldoPendiente = rf.saldoRestante; }
-    else     { cuotaMensual = 0; interesesMensual = 0; amortiMensual = 0; }
+    else     { cuotaMensual = 0; interesesMensual = 0; amortiMensual = 0; cuotaActualInfo = null; }
   } else {
     cuotaMensual = nv(p.cuota);
     var pctInt = nv(p.pctInt)/100 || 0.3;
@@ -2312,7 +2320,8 @@ function invalidateCalcProp() { _calcPropCache = new WeakMap(); }
 function calcProp(p) {
   if (!p || typeof p !== 'object') return _calcPropCalc(p);
   var modo = (S.config && S.config.cfInmoModo === 'estructural') ? 'estructural' : 'anio';
-  var clave = modo + '|' + ((S.config && S.config.baseIRPF) ? nv(S.config.baseIRPF) : 0);
+  var hoyD = new Date();
+  var clave = modo + '|' + ((S.config && S.config.baseIRPF) ? nv(S.config.baseIRPF) : 0) + '|' + hoyD.getFullYear() + '-' + hoyD.getMonth();
   var slot = _calcPropCache.get(p);
   if (slot && slot.k === clave) return slot.v;
   var val = _calcPropCalc(p);
@@ -3759,7 +3768,8 @@ function propCardHTML(p) {
 
   var html = '<div class="prop-row' + (abierto ? ' expanded' : '') + '" data-id="' + p.id + '">';
   html += '<div class="prop-sum" onclick="toggleProp(' + p.id + ')">';
-  html += '<div><div class="prop-name">' + esc(p.nombre) + '</div>' + pillHTML(esHabitual ? 'habitual' : 'inmo') + '</div>';
+  var avisoHip = (c.cuotaMensual > 0 && !c.cuotaActualInfo) ? ' <span class="chip am" title="El saldo pendiente no avanza solo: añade la fecha de la primera cuota al editar">Hipoteca sin fecha</span>' : '';
+  html += '<div><div class="prop-name">' + esc(p.nombre) + '</div>' + pillHTML(esHabitual ? 'habitual' : 'inmo') + avisoHip + '</div>';
   html += '<div class="prop-kpis">';
   if (esHabitual) {
     html += '<div class="prop-kpi"><div class="prop-kpi-l">Equity</div><div class="prop-kpi-v ac">' + eur(c.equityProp) + '</div></div>';
@@ -3915,6 +3925,12 @@ function propHipotecaHTML(p, c) {
   h += inmoRow('Intereses/mes', eur2(c.interesesMensual), 'r', true);
   h += inmoRow('Amortización/mes', eur2(c.amortiMensual), 'ac', true);
   h += inmoRow('Saldo pendiente', eur(c.saldoPendiente), 'r', true);
+  if (c.cuotaActualInfo) {
+    h += inmoRow('Avance mensual automático', '<span class="chip g">Sí</span> cuota ' + c.cuotaActualInfo.n + ' de ' + c.cuotaActualInfo.total + ' según la fecha de la primera cuota', 'mu');
+  } else {
+    h += inmoRow('Avance mensual automático', '<span class="chip am">No</span>', 'mu');
+    h += '<p class="hint" style="margin-top:6px;">El saldo pendiente y el equity de este inmueble no avanzan solos: edita el inmueble y añade la fecha de la primera cuota.</p>';
+  }
 
   var hip = interesesYCuotaAnio(p, y);
   var chipAprox = hip.aprox ? ' <span class="chip mu">aprox.</span>' : '';

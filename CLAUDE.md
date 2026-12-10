@@ -55,7 +55,7 @@ Destruir antes de recrear: `if(mainChart){try{mainChart.destroy();}catch(e){}}` 
 `S.snaps[]` → `{fecha,ts,totalPat,totalInv,totalProp,totalLiq,cfReal,cfPot,auto,activos[]}` (CF mensuales) · activos `{id,nombre,tipo,valor,cf,cfPot}` · IDs inmuebles `prop_` · líquido `liq_` · `saveSnap()` manual y `autoSnapCheck()` (uno automático por mes natural si `S.config.autoSnap`, default true)
 
 ## Tests (Node 24, sin dependencias)
-`node tests/fiscal.test.mjs` · `node tests/inmo.test.mjs` · `node tests/foto.test.mjs` · `node tests/foto-client.test.mjs` · `node tests/graficas.test.mjs` — arnés `vm` que carga el JS del HTML con un DOM simulado. Añadir casos al tocar fiscal, persistencia o Inmobiliario.
+`node tests/fiscal.test.mjs` · `node tests/inmo.test.mjs` · `node tests/foto.test.mjs` · `node tests/foto-client.test.mjs` · `node tests/graficas.test.mjs` · `node tests/hipoteca.test.mjs` (avance mensual del saldo y del equity con reloj simulado) — arnés `vm` que carga el JS del HTML con un DOM simulado. Añadir casos al tocar fiscal, persistencia o Inmobiliario.
 
 ## NO hacer
 - Frameworks · `innerHTML` con datos de usuario sin `esc()` · deps externas sin justificación · romper estructura `S` · modificar fiscal sin tests · texto en inglés en UI · `alert()`/`confirm()` · mutar `S` sin `trySave()` · convertir el fichero a CRLF (es LF)
