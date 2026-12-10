@@ -503,6 +503,7 @@ input[readonly]{background:var(--s1);color:var(--mu);cursor:default;}
 }
 .hip-l{font-size:.62rem;color:var(--mu);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px;}
 .hip-v{font-size:.92rem;font-weight:700;letter-spacing:-.2px;font-variant-numeric:tabular-nums;}
+.hip-grid .hint{font-size:.72rem;color:var(--mu);line-height:1.45;}
 
 /* ====== ROW / list items ====== */
 .row{
@@ -1277,9 +1278,19 @@ input[type=range].crypto::-moz-range-thumb{
                   <div class="ef span3" id="prop-f-tin"><label>TIN anual (%)</label><input type="number" id="prop-tin" placeholder="3.50" step="0.01" oninput="updateHipoteca()"></div>
                   <div class="ef span3"><label>Plazo (años)</label><input type="number" id="prop-plazoAnios" placeholder="30" step="1" oninput="updateHipoteca()"></div>
                   <div class="ef span3" id="prop-f-cuotaNum"><label>Cuota nº actual</label><input type="number" id="prop-cuotaNum" placeholder="1" step="1" min="1" oninput="updateHipoteca()"></div>
+                  <div class="ef span3" id="prop-f-cuotaReal">
+                    <label>Cuota real del banco (€/mes)</label>
+                    <input type="number" id="prop-cuotaReal" placeholder="Opcional" step="0.01" min="0" oninput="updateHipoteca()">
+                    <p class="hint">Si la pones, el tipo se deduce de ella.</p>
+                  </div>
+                  <div class="ef span3" id="prop-f-saldoRef">
+                    <label>Capital pendiente hoy (€)</label>
+                    <input type="number" id="prop-saldoRef" placeholder="Opcional" step="0.01" min="0" oninput="updateHipoteca()">
+                    <p class="hint">Según tu último recibo; se toma como referencia a fecha de hoy.</p>
+                  </div>
                   <div class="ef span6">
                     <label>Fecha de la 1ª cuota</label>
-                    <input type="date" id="prop-fechaPrimeraCuota">
+                    <input type="date" id="prop-fechaPrimeraCuota" oninput="updateHipoteca()">
                     <p class="hint">Necesaria para calcular los intereses reales de cada ejercicio. En modo tabla se autocompleta al procesarla.</p>
                   </div>
                 </div>
@@ -1288,6 +1299,8 @@ input[type=range].crypto::-moz-range-thumb{
                   <div class="hip-kpi"><div class="hip-l">Intereses/mes</div><div class="hip-v r" id="prop-hip-interes">—</div></div>
                   <div class="hip-kpi"><div class="hip-l">Amort./mes</div><div class="hip-v g" id="prop-hip-amorti">—</div></div>
                   <div class="hip-kpi"><div class="hip-l">Saldo pendiente</div><div class="hip-v ac" id="prop-hip-saldo">—</div></div>
+                  <p class="hint" id="prop-hip-nota" style="grid-column:1/-1;margin:0;display:none;"></p>
+                  <div id="prop-hip-aviso" style="grid-column:1/-1;display:none;"></div>
                 </div>
               </div>
             </div>
@@ -1933,6 +1946,86 @@ function calcAmortiFrances(capital, tinAnual, plazoAnios, cuotaNum) {
   return { cuota:cuota, interesMes:interesMes, amortiMes:amortiMes, saldoRestante:saldoRest };
 }
 
+// Tipo nominal anual (%) implícito en una cuota francesa conocida: bisección sobre
+// el tipo mensual en [0 %, 5 %] (0 a 60 % anual). null si la cuota no es compatible
+// con el capital y el plazo (demasiado baja -> tipo <= 0, o demasiado alta).
+function tinDesdeCuota(capital, nCuotas, cuota) {
+  if (!(capital > 0) || !(nCuotas > 0) || !(cuota > 0)) return null;
+  if (cuota * nCuotas <= capital) return null;
+  var cuotaDe = function(i) { return capital * i * Math.pow(1+i, nCuotas) / (Math.pow(1+i, nCuotas) - 1); };
+  var lo = 0, hi = 0.05;
+  if (cuota > cuotaDe(hi)) return null;
+  for (var it = 0; it < 200 && (hi - lo) > 1e-10; it++) {
+    var mid = (lo + hi) / 2;
+    if (cuotaDe(mid) < cuota) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2 * 12 * 100;
+}
+
+// ¿Hay datos para calcular la hipoteca con el cuadro francés? Basta el plazo y
+// el TIN o la cuota real del banco (de la que se deduce el tipo).
+function hipotecaAuto(p) {
+  return !!(nv(p && p.plazoAnios) && (nv(p && p.tin) || nv(p && p.cuotaReal)));
+}
+
+// Parámetros del cuadro francés EQUIVALENTE de la hipoteca en modo auto.
+// - Si el usuario informa el capital pendiente real (saldoRef a saldoRefFecha), el
+//   préstamo se remodela desde la cuota vigente en esa fecha (nIni): capital = saldoRef
+//   y n = cuotas que quedan. Si no, se parte del capital financiado original (nIni = 1).
+// - Si informa la cuota real del banco (cuotaReal), el tipo se deduce de ella
+//   (tinImplicito) en lugar de usar el TIN introducido.
+// k = índice de la cuota de HOY dentro del préstamo equivalente.
+function hipotecaParams(p) {
+  var nTotal = Math.round(nv(p && p.plazoAnios) * 12);
+  var pagadas = Math.max(0, Math.floor(nv(p && p.cuotasPagadas)));
+  var anclada = !!(p && p.fechaPrimeraCuota && fechaDesdeISO(p.fechaPrimeraCuota));
+  var numCuotaHoy;
+  if (anclada) {
+    numCuotaHoy = pagadas + cuotaActualDesdeFecha(p.fechaPrimeraCuota, nTotal);
+    if (nTotal && numCuotaHoy > nTotal) numCuotaHoy = nTotal;
+  } else {
+    numCuotaHoy = nv(p && p.cuotaNum) || 1;
+  }
+
+  var saldoRef = numOrNull(p && p.saldoRef, 0, null);
+  var saldoRefFecha = (p && isFechaISO(p.saldoRefFecha)) ? String(p.saldoRefFecha) : '';
+  var capital, nIni, n;
+  if (saldoRef > 0 && saldoRefFecha) {
+    // Sin ancla temporal, el saldo de referencia es el de la cuota actual.
+    nIni = anclada ? pagadas + cuotaEnFecha(p.fechaPrimeraCuota, saldoRefFecha, nTotal) : numCuotaHoy;
+    if (nTotal && nIni > nTotal) nIni = nTotal;
+    capital = saldoRef;
+    n = nTotal ? Math.max(1, nTotal - nIni + 1) : 0;
+  } else {
+    saldoRef = null; saldoRefFecha = '';
+    nIni = 1;
+    capital = nv(p && p.precioCompra) * (1 - nv(p && p.pctEntrada) / 100);
+    n = nTotal;
+  }
+
+  var cuotaObjetivo = numOrNull(p && p.cuotaReal, 0, null);
+  var tinPct = nv(p && p.tin), tinImplicito = false, aviso = '';
+  if (cuotaObjetivo > 0) {
+    var implicito = tinDesdeCuota(capital, n, cuotaObjetivo);
+    if (implicito === null) {
+      aviso = (cuotaObjetivo * n <= capital)
+        ? 'cuota real demasiado baja para el capital y plazo'
+        : 'cuota real demasiado alta para el capital y plazo';
+    } else {
+      tinPct = implicito; tinImplicito = true;
+    }
+  } else {
+    cuotaObjetivo = null;
+  }
+
+  return {
+    capital: capital, tinPct: tinPct, nTotal: nTotal, n: n, nIni: nIni,
+    k: Math.max(1, numCuotaHoy - nIni + 1), numCuotaHoy: numCuotaHoy,
+    aviso: aviso, tinImplicito: tinImplicito, cuotaObjetivo: cuotaObjetivo,
+    saldoRef: saldoRef, saldoRefFecha: saldoRefFecha
+  };
+}
+
 /* ============================================================
    FISCAL INMUEBLES — categorías de factura
    deducible : resta del rendimiento íntegro del ejercicio
@@ -2000,6 +2093,7 @@ function facturasDeAnio(p, year) {
 function calcHipotecaMensual(p) {
   var cuotaMensual, interesesMensual, amortiMensual, saldoPendiente = 0;
   var cuotaActualInfo = null;
+  var tinEfectivo = 0, tinImplicito = false, avisoHipoteca = '', saldoRef = null, saldoRefFecha = '';
   var tieneTabla = p.amortiTable && p.amortiTable.length && p.fechaPrimeraCuota;
   if (tieneTabla) {
     var nLocal = cuotaActualDesdeFecha(p.fechaPrimeraCuota, p.amortiTable.length);
@@ -2012,17 +2106,16 @@ function calcHipotecaMensual(p) {
     // como saldo pendiente actual; si no, usamos el saldo posterior estándar.
     saldoPendiente = row.base !== undefined ? nv(row.base) : nv(row.saldo);
     cuotaActualInfo = { n: pagadas + nLocal, total: pagadas + p.amortiTable.length, fecha: row.fecha || '' };
-  } else if (nv(p.tin) && nv(p.plazoAnios)) {
-    var capitalFin = nv(p.precioCompra) * (1 - nv(p.pctEntrada)/100);
-    var nTotal = Math.round(nv(p.plazoAnios) * 12);
-    var numCuota = nv(p.cuotaNum) || 1;
+  } else if (hipotecaAuto(p)) {
+    var hp = hipotecaParams(p);
+    tinEfectivo = hp.tinPct; tinImplicito = hp.tinImplicito; avisoHipoteca = hp.aviso;
+    saldoRef = hp.saldoRef; saldoRefFecha = hp.saldoRefFecha;
     // Con fecha de primera cuota, la cuota actual avanza sola cada mes (el saldo y el equity se actualizan).
     if (p.fechaPrimeraCuota && fechaDesdeISO(p.fechaPrimeraCuota)) {
-      numCuota = Math.max(0, Math.floor(nv(p.cuotasPagadas))) + cuotaActualDesdeFecha(p.fechaPrimeraCuota, nTotal);
-      if (nTotal && numCuota > nTotal) numCuota = nTotal;
-      cuotaActualInfo = { n: numCuota, total: nTotal, fecha: '' };
+      cuotaActualInfo = { n: hp.numCuotaHoy, total: hp.nTotal, fecha: '' };
     }
-    var rf = calcAmortiFrances(capitalFin, nv(p.tin), nv(p.plazoAnios), numCuota);
+    // El préstamo equivalente tiene hp.n cuotas: calcAmortiFrances espera el plazo en años.
+    var rf = calcAmortiFrances(hp.capital, hp.tinPct, hp.n / 12, hp.k);
     if (rf) { cuotaMensual = rf.cuota; interesesMensual = rf.interesMes; amortiMensual = rf.amortiMes; saldoPendiente = rf.saldoRestante; }
     else     { cuotaMensual = 0; interesesMensual = 0; amortiMensual = 0; cuotaActualInfo = null; }
   } else {
@@ -2033,7 +2126,9 @@ function calcHipotecaMensual(p) {
   }
   return {
     cuotaMensual: cuotaMensual, interesesMensual: interesesMensual, amortiMensual: amortiMensual,
-    saldoPendiente: saldoPendiente, cuotaActualInfo: cuotaActualInfo
+    saldoPendiente: saldoPendiente, cuotaActualInfo: cuotaActualInfo,
+    tinEfectivo: tinEfectivo, tinImplicito: tinImplicito, avisoHipoteca: avisoHipoteca,
+    saldoRef: saldoRef, saldoRefFecha: saldoRefFecha
   };
 }
 
@@ -2069,22 +2164,26 @@ function interesesYCuotaAnio(p, year) {
       }
       return { intereses: intereses, cuotas: cuotas, cuotasAnio: n, aprox: false, fuente: 'tabla-sin-fechas' };
     }
-  } else if (nv(p.tin) && nv(p.plazoAnios)) {
+  } else if (hipotecaAuto(p)) {
     var ini2 = fechaDesdeISO(p.fechaPrimeraCuota);
     if (ini2) {
-      var capitalFin = nv(p.precioCompra) * (1 - nv(p.pctEntrada)/100);
+      var hp2 = hipotecaParams(p);
       var pagadas = Math.max(0, Math.floor(nv(p.cuotasPagadas)));
-      var nTot = Math.round(nv(p.plazoAnios) * 12);
+      var retro = false;
       for (var m = 0; m < 12; m++) {
         var meses = (y - ini2.getFullYear()) * 12 + (m - ini2.getMonth());
         if (meses < 0) continue;
-        var num = meses + 1 + pagadas;
-        if (nTot && num > nTot) continue;
-        var rf2 = calcAmortiFrances(capitalFin, nv(p.tin), nv(p.plazoAnios), num);
+        var num = meses + 1 + pagadas;                    // nº de cuota del préstamo
+        if (hp2.nTotal && num > hp2.nTotal) continue;
+        var k2 = num - hp2.nIni + 1;                      // índice en el préstamo equivalente
+        // Meses anteriores al capital de referencia: se usa su primera cuota
+        // (el importe es el mismo; solo el reparto interés/capital es aproximado).
+        if (k2 < 1) { k2 = 1; retro = true; }
+        var rf2 = calcAmortiFrances(hp2.capital, hp2.tinPct, hp2.n / 12, k2);
         if (!rf2) continue;
         intereses += rf2.interesMes; cuotas += rf2.cuota; n++;
       }
-      return { intereses: intereses, cuotas: cuotas, cuotasAnio: n, aprox: false, fuente: 'frances' };
+      return { intereses: intereses, cuotas: cuotas, cuotasAnio: n, aprox: retro, fuente: 'frances' };
     }
   }
 
@@ -2374,6 +2473,8 @@ function _calcPropCalc(p) {
       roce: vistaH.roce, yieldCF: vistaH.yieldCF, yieldBruto: yieldBruto, yieldNeto: vistaH.yieldNeto,
       impuesto: impuestoH, capPropio: capPropio, saldoPendiente: saldoPendiente,
       equityProp: equityProp, cuotaActualInfo: cuotaActualInfo,
+      tinEfectivo: hm.tinEfectivo, tinImplicito: hm.tinImplicito, avisoHipoteca: hm.avisoHipoteca,
+      saldoRef: hm.saldoRef, saldoRefFecha: hm.saldoRefFecha,
       alqAnual: alqAnual, gastosDed: gastosDed, interesesAnual: interesesAnual,
       rendBruto: rendBrutoH, reduccion: reduccionH, rendNeto: rendNetoH,
       fiscalAnio: null, est: vistaH, anio: vistaH, modo: 'habitual'
@@ -2419,6 +2520,8 @@ function _calcPropCalc(p) {
     roce: act.roce, yieldCF: act.yieldCF, yieldBruto: yieldBruto, yieldNeto: act.yieldNeto,
     impuesto: act.impuesto, capPropio: capPropio, saldoPendiente: saldoPendiente,
     equityProp: equityProp, cuotaActualInfo: cuotaActualInfo,
+    tinEfectivo: hm.tinEfectivo, tinImplicito: hm.tinImplicito, avisoHipoteca: hm.avisoHipoteca,
+    saldoRef: hm.saldoRef, saldoRefFecha: hm.saldoRefFecha,
     alqAnual: alqAnual, gastosDed: gastosDed, interesesAnual: interesesAnual,
     rendBruto: fAct.RN, reduccion: fAct.reduccion, rendNeto: fAct.RNR,
     fiscalAnio: fAnio, est: vistaEst, anio: vistaAnio, modo: modo
@@ -2756,6 +2859,9 @@ function sanitizePropiedades(arr) {
     q.pctSuelo = numOrNull(p.pctSuelo, 0, 100);
     q.pctImputacion = (nv(p.pctImputacion) === 1.1) ? 1.1 : 2;
     q.vacio = sanitizeVacio(p.vacio);
+    q.cuotaReal = numOrNull(p.cuotaReal, 0, null);
+    q.saldoRef = numOrNull(p.saldoRef, 0, null);
+    q.saldoRefFecha = isFechaISO(p.saldoRefFecha) ? String(p.saldoRefFecha) : '';
     out.push(q);
   });
   return out;
@@ -3214,22 +3320,66 @@ function renderInvList() {
 /* ============================================================
    INMOBILIARIO
    ============================================================ */
+// Fecha de referencia del capital pendiente: se refresca a hoy cuando el importe
+// cambia respecto al guardado o cuando no había fecha.
+function saldoRefFechaForm(saldoRef) {
+  if (!(saldoRef > 0)) return '';
+  var prev = editPropId ? findPropById(editPropId) : null;
+  var prevSaldo = prev ? numOrNull(prev.saldoRef, 0, null) : null;
+  var prevFecha = (prev && isFechaISO(prev.saldoRefFecha)) ? String(prev.saldoRefFecha) : '';
+  if (prevFecha && prevSaldo !== null && Math.abs(prevSaldo - saldoRef) < 0.005) return prevFecha;
+  return hoyISO();
+}
+// Inmueble "de mentira" con los datos de hipoteca del formulario, para que la
+// vista previa use el mismo motor que la app.
+function propHipFormulario() {
+  var saldoRef = gv('prop-saldoRef');
+  return {
+    precioCompra: gv('prop-precioCompra'),
+    pctEntrada: gv('prop-pctEntrada'),
+    tin: gv('prop-tin'),
+    plazoAnios: gv('prop-plazoAnios'),
+    cuotaNum: gv('prop-cuotaNum') || 1,
+    cuotaReal: gv('prop-cuotaReal') || null,
+    saldoRef: saldoRef > 0 ? saldoRef : null,
+    saldoRefFecha: saldoRefFechaForm(saldoRef),
+    fechaPrimeraCuota: document.getElementById('prop-fechaPrimeraCuota').value || '',
+    cuotasPagadas: 0
+  };
+}
 function updateHipoteca() {
   var precio = gv('prop-precioCompra');
   var pctEnt = gv('prop-pctEntrada');
-  var tin = gv('prop-tin');
-  var plazo = gv('prop-plazoAnios');
-  var num = gv('prop-cuotaNum') || 1;
   var capital = (precio > 0 && pctEnt >= 0) ? precio * (1 - pctEnt/100) : 0;
   document.getElementById('prop-capitalFin').value = capital > 0 ? Math.round(capital) : '';
   var res = document.getElementById('prop-hip-result');
-  if (!capital || !tin || !plazo) { res.style.display = 'none'; return; }
+  var nota = document.getElementById('prop-hip-nota');
+  var avisoEl = document.getElementById('prop-hip-aviso');
+  var modoEl = document.getElementById('prop-hip-modo');
+  var pf = propHipFormulario();
+  // En modo tabla manda la tabla del banco: la vista previa francesa no aplica.
+  if ((modoEl && modoEl.value === 'tabla') || !hipotecaAuto(pf) || !(pf.saldoRef > 0 || capital > 0)) {
+    res.style.display = 'none'; return;
+  }
   res.style.display = 'grid';
-  var r = calcAmortiFrances(capital, tin, plazo, num);
-  document.getElementById('prop-hip-cuota').textContent   = r ? eur(r.cuota)        : '—';
-  document.getElementById('prop-hip-interes').textContent = r ? eur(r.interesMes)   : '—';
-  document.getElementById('prop-hip-amorti').textContent  = r ? eur(r.amortiMes)    : '—';
-  document.getElementById('prop-hip-saldo').textContent   = r ? eur(r.saldoRestante): '—';
+  var hm = calcHipotecaMensual(pf);
+  var hay = hm.cuotaMensual > 0;
+  document.getElementById('prop-hip-cuota').textContent   = hay ? eur2(hm.cuotaMensual)      : '—';
+  document.getElementById('prop-hip-interes').textContent = hay ? eur2(hm.interesesMensual)  : '—';
+  document.getElementById('prop-hip-amorti').textContent  = hay ? eur2(hm.amortiMensual)     : '—';
+  document.getElementById('prop-hip-saldo').textContent   = hay ? eur(hm.saldoPendiente)     : '—';
+
+  var partes = [];
+  if (nv(pf.cuotaReal) > 0) {
+    partes.push('Cuota real ' + eur2(pf.cuotaReal) +
+      (hm.tinImplicito ? ' · TIN implícito ' + pct2(hm.tinEfectivo) : ''));
+  }
+  if (hm.cuotaActualInfo) partes.push('Cuota actual ' + hm.cuotaActualInfo.n + ' de ' + hm.cuotaActualInfo.total);
+  if (pf.saldoRef > 0 && hm.saldoRefFecha) partes.push('Capital de referencia a ' + fechaES(hm.saldoRefFecha));
+  nota.textContent = partes.join(' · ');
+  nota.style.display = partes.length ? 'block' : 'none';
+  avisoEl.innerHTML = hm.avisoHipoteca ? '<span class="chip am">' + avisoHipTxt(hm.avisoHipoteca) + '</span>' : '';
+  avisoEl.style.display = hm.avisoHipoteca ? 'block' : 'none';
 }
 function updateGastosTotal() {
   var total = gv('prop-ibi') + gv('prop-seguro') + gv('prop-comunidad') * 12 + gv('prop-otrosGastos');
@@ -3262,7 +3412,7 @@ function onPropHipotecaToggle() {
   var tiene = document.getElementById('prop-tiene-hipoteca').value === 'si';
   document.getElementById('prop-f-hipoteca').style.display = tiene ? 'block' : 'none';
   if (!tiene) {
-    ['prop-pctEntrada','prop-capitalFin','prop-tin','prop-plazoAnios','prop-cuotaNum'].forEach(function(id){ document.getElementById(id).value = ''; });
+    ['prop-pctEntrada','prop-capitalFin','prop-tin','prop-plazoAnios','prop-cuotaNum','prop-cuotaReal','prop-saldoRef'].forEach(function(id){ document.getElementById(id).value = ''; });
     document.getElementById('prop-hip-result').style.display = 'none';
   }
 }
@@ -3273,11 +3423,14 @@ function onPropHipModoChange() {
   var modo = document.getElementById('prop-hip-modo').value;
   var esTabla = modo === 'tabla';
   document.getElementById('prop-f-tabla').style.display = esTabla ? 'block' : 'none';
-  // En modo tabla, TIN y cuota nº actual se ocultan (los infiere la tabla)
-  document.getElementById('prop-f-tin').style.display = esTabla ? 'none' : '';
-  document.getElementById('prop-f-cuotaNum').style.display = esTabla ? 'none' : '';
+  // En modo tabla, TIN, cuota nº actual, cuota real y capital pendiente se ocultan
+  // (la tabla del banco ya es la realidad).
+  ['prop-f-tin','prop-f-cuotaNum','prop-f-cuotaReal','prop-f-saldoRef'].forEach(function(id){
+    document.getElementById(id).style.display = esTabla ? 'none' : '';
+  });
   // Si pasamos a auto, recalcular con francés
-  if (!esTabla) updateHipoteca();
+  if (esTabla) document.getElementById('prop-hip-result').style.display = 'none';
+  else updateHipoteca();
 }
 
 function parseNumberFlexible(s) {
@@ -3393,16 +3546,22 @@ function clearAmortiTable() {
   document.getElementById('prop-tabla-status').textContent = 'Sin tabla cargada';
 }
 
-function cuotaActualDesdeFecha(fechaStr, maxCuotas) {
+// Nº de cuota vigente en una fecha dada (1 = primera cuota), acotado al plazo.
+// refStr vacío = hoy.
+function cuotaEnFecha(fechaStr, refStr, maxCuotas) {
   if (!fechaStr) return 1;
   var inicio = new Date(fechaStr + 'T00:00:00');
   if (isNaN(inicio.getTime())) return 1;
-  var hoy = new Date();
-  var meses = (hoy.getFullYear() - inicio.getFullYear()) * 12 + (hoy.getMonth() - inicio.getMonth());
+  var ref = refStr ? new Date(refStr + 'T00:00:00') : new Date();
+  if (isNaN(ref.getTime())) ref = new Date();
+  var meses = (ref.getFullYear() - inicio.getFullYear()) * 12 + (ref.getMonth() - inicio.getMonth());
   var n = meses + 1;
   if (n < 1) n = 1;
   if (maxCuotas && n > maxCuotas) n = maxCuotas;
   return n;
+}
+function cuotaActualDesdeFecha(fechaStr, maxCuotas) {
+  return cuotaEnFecha(fechaStr, '', maxCuotas);
 }
 function toggleAddProp() {
   var p = document.getElementById('add-prop-panel');
@@ -3419,6 +3578,8 @@ function saveProp() {
   var entrada = tieneHip ? precioCompra * pctEntrada / 100 : precioCompra;
   var modoHip = tieneHip ? (document.getElementById('prop-hip-modo').value || 'auto') : 'auto';
   var usaTabla = tieneHip && modoHip === 'tabla' && _tempAmortiTable && _tempAmortiTable.length;
+  var cuotaReal = (tieneHip && !usaTabla) ? (gv('prop-cuotaReal') || null) : null;
+  var saldoRef = (tieneHip && !usaTabla) ? (gv('prop-saldoRef') || null) : null;
   var prop = {
     id: editPropId || Date.now(),
     uso: document.getElementById('prop-uso').value || 'alquiler',
@@ -3438,6 +3599,9 @@ function saveProp() {
     tin: tieneHip && !usaTabla ? gv('prop-tin') : 0,
     plazoAnios: tieneHip ? gv('prop-plazoAnios') : 0,
     cuotaNum: tieneHip && !usaTabla ? (gv('prop-cuotaNum') || 1) : 1,
+    cuotaReal: cuotaReal,
+    saldoRef: saldoRef,
+    saldoRefFecha: saldoRefFechaForm(saldoRef),
     modoHipoteca: modoHip,
     fechaPrimeraCuota: tieneHip ? (document.getElementById('prop-fechaPrimeraCuota').value || '') : '',
     cuotasPagadas: usaTabla ? (gv('prop-cuotasPagadas') || 0) : 0,
@@ -3480,7 +3644,7 @@ function editProp(id) {
   onPropReformaToggle();
   document.getElementById('prop-gastos').value = p.gastos || '';
   var tieneTabla = !!(p.amortiTable && p.amortiTable.length && p.fechaPrimeraCuota);
-  var tieneHip = !!(nv(p.tin) && nv(p.plazoAnios)) || tieneTabla;
+  var tieneHip = hipotecaAuto(p) || tieneTabla;
   document.getElementById('prop-tiene-hipoteca').value = tieneHip ? 'si' : 'no';
   onPropHipotecaToggle();
   if (tieneHip) {
@@ -3497,8 +3661,10 @@ function editProp(id) {
       document.getElementById('prop-tabla-status').textContent = 'Tabla cargada · ' + p.amortiTable.length + ' cuotas';
       document.getElementById('prop-tabla-raw').value = '';
     } else {
-      document.getElementById('prop-tin').value      = p.tin        || '';
-      document.getElementById('prop-cuotaNum').value = p.cuotaNum   || '';
+      document.getElementById('prop-tin').value       = p.tin       || '';
+      document.getElementById('prop-cuotaNum').value  = p.cuotaNum  || '';
+      document.getElementById('prop-cuotaReal').value = nv(p.cuotaReal) > 0 ? p.cuotaReal : '';
+      document.getElementById('prop-saldoRef').value  = nv(p.saldoRef)  > 0 ? p.saldoRef  : '';
       updateHipoteca();
     }
   }
@@ -3525,7 +3691,7 @@ function cancelEditProp() {
   document.getElementById('prop-form-title').textContent = 'Nueva propiedad';
   document.getElementById('prop-uso').value = 'alquiler';
   onPropUsoChange();
-  ['prop-nombre','prop-valor','prop-gastos','prop-comisionInmo','prop-reforma','prop-alquiler','prop-ibi','prop-seguro','prop-comunidad','prop-otrosGastos','prop-precioCompra','prop-pctEntrada','prop-capitalFin','prop-tin','prop-plazoAnios','prop-cuotaNum','prop-fechaPrimeraCuota','prop-cuotasPagadas','prop-tabla-raw','prop-tabla-count'].forEach(function(id){
+  ['prop-nombre','prop-valor','prop-gastos','prop-comisionInmo','prop-reforma','prop-alquiler','prop-ibi','prop-seguro','prop-comunidad','prop-otrosGastos','prop-precioCompra','prop-pctEntrada','prop-capitalFin','prop-tin','prop-plazoAnios','prop-cuotaNum','prop-cuotaReal','prop-saldoRef','prop-fechaPrimeraCuota','prop-cuotasPagadas','prop-tabla-raw','prop-tabla-count'].forEach(function(id){
     var el = document.getElementById(id); if (el) el.value = '';
   });
   document.getElementById('prop-tiene-comision').value = 'no';
@@ -3660,6 +3826,11 @@ function avisoChipHTML(txt) {
   else if (t.indexOf('Se han aplicado') === 0) { cls = 'g'; lbl = 'Pendientes aplicados · ' + t.replace(/^Se han aplicado /, '').replace(/ de excesos[\s\S]*$/, ''); }
   else if (t.indexOf('Sin imputación') === 0) { lbl = 'Falta el valor catastral'; }
   return '<span class="chip ' + cls + '" title="' + esc(t) + '">' + esc(lbl) + '</span>';
+}
+// Aviso de la hipoteca (cuota real incoherente): texto escapado y capitalizado.
+function avisoHipTxt(txt) {
+  var t = String(txt || '');
+  return t ? esc(t.charAt(0).toUpperCase() + t.slice(1)) : '';
 }
 
 /* ============================================================
@@ -3918,9 +4089,17 @@ function propHipotecaHTML(p, c) {
   }
   var h = '';
   h += inmoRow('Cuota hipoteca/mes', eur2(c.cuotaMensual));
+  if (nv(p.cuotaReal) > 0) h += inmoRow('Cuota real del banco', eur2(p.cuotaReal), 'ac', true);
+  if (nv(c.tinEfectivo) > 0) {
+    h += inmoRow('TIN efectivo', pct2(c.tinEfectivo) + (c.tinImplicito ? ' <span class="chip mu">implícito</span>' : ''), '', true);
+  }
+  if (nv(c.saldoRef) > 0) {
+    h += inmoRow('Capital pendiente de referencia', eur(c.saldoRef) + (c.saldoRefFecha ? ' · ' + fechaES(c.saldoRefFecha) : ''), 'mu', true);
+  }
+  if (c.avisoHipoteca) h += '<p class="hint am" style="margin-top:6px;">' + avisoHipTxt(c.avisoHipoteca) + '</p>';
   if (c.cuotaActualInfo) {
     var fechaTxt = c.cuotaActualInfo.fecha ? ' · ' + esc(c.cuotaActualInfo.fecha) : '';
-    h += inmoRow('Cuota actual (tabla)', c.cuotaActualInfo.n + ' de ' + c.cuotaActualInfo.total + fechaTxt, 'ac', true);
+    h += inmoRow('Cuota actual', c.cuotaActualInfo.n + ' de ' + c.cuotaActualInfo.total + fechaTxt, 'ac', true);
   }
   h += inmoRow('Intereses/mes', eur2(c.interesesMensual), 'r', true);
   h += inmoRow('Amortización/mes', eur2(c.amortiMensual), 'ac', true);
